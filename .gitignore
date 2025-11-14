@@ -12,6 +12,8 @@
 .swiftpm/
 migrate_working_dir/
 
+keys.dart
+
 
 firebase.json
 firebase_options.dart

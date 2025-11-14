@@ -11,11 +11,9 @@ dependencies:
   flutter:
     sdk: flutter
   cupertino_icons: ^1.0.8
-
-dev_dependencies:
-  flutter_test:
-    sdk: flutter
-  flutter_lints: ^5.0.0
+  supabase_flutter: ^2.10.3
+  file_picker: ^10.3.6
+  url_launcher: ^6.3.2
   flutter_bloc: ^9.1.1
   equatable: ^2.0.7
   dio: ^5.9.0
@@ -27,8 +25,12 @@ dev_dependencies:
   firebase_core:
   firebase_auth:
   google_sign_in: ^6.3.0
-  supabase_flutter: ^2.3.4
   intl:
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
 
 flutter:
   uses-material-design: true

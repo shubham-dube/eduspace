@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' hide AuthState;
 import 'core/theme/app_theme.dart';
 import 'features/auth/domain/repositories/user_repository.dart';
 import 'features/auth/domain/services/auth_service.dart';
@@ -11,6 +12,9 @@ import 'features/auth/presentation/bloc/auth_bloc.dart';
 import 'features/auth/presentation/screens/login_screen.dart';
 import 'features/auth/presentation/screens/role_selection_screen.dart';
 import 'firebase_options.dart';
+import 'keys.dart';
+
+
 // https://supabase.com/dashboard/project/vbvmrungroksjddzxwbt/api
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -18,6 +22,11 @@ void main() async {
   // Initialize Firebase
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
+  );
+
+  await Supabase.initialize(
+    url: Keys.supabaseUrl,
+    anonKey: Keys.supabaseAnonKey,
   );
 
   // Set system UI overlay style

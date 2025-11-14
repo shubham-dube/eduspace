@@ -8,6 +8,7 @@ import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/theme/app_borders.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../home/domain/repositories/batch_repository.dart';
+import '../../../materials/presentation/screens/materials_screen.dart';
 import '../bloc/batch_form_bloc.dart';
 import '../widgets/batch_header.dart';
 import '../widgets/batch_members_section.dart';
@@ -188,8 +189,11 @@ class BatchDetailsScreen extends StatelessWidget {
                         description: 'Study materials and resources',
                         color: AppColors.primaryAccent,
                         onTap: () {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('Materials - Coming Soon')),
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => MaterialsScreen(batch: batch),
+                            ),
                           );
                         },
                       ),
