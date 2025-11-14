@@ -1,33 +1,94 @@
-import 'package:flutter/material.dart';
-import 'core/theme/app_theme.dart';
-// import 'features/onboarding/presentation/screens/onboarding_flow_screen.dart';
 
+import 'package:eduspace/features/home/presentation/screens/home_screen.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'core/theme/app_theme.dart';
+import 'features/auth/domain/repositories/user_repository.dart';
+import 'features/auth/domain/services/auth_service.dart';
+import 'features/auth/presentation/bloc/auth_bloc.dart';
+import 'features/auth/presentation/screens/login_screen.dart';
+import 'features/auth/presentation/screens/role_selection_screen.dart';
+import 'firebase_options.dart';
+// https://supabase.com/dashboard/project/vbvmrungroksjddzxwbt/api
 void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  // Initialize Firebase
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
+
+  // Set system UI overlay style
+  SystemChrome.setSystemUIOverlayStyle(
+    const SystemUiOverlayStyle(
+      statusBarColor: Colors.transparent,
+      statusBarIconBrightness: Brightness.light,
+      systemNavigationBarColor: Colors.transparent,
+      systemNavigationBarIconBrightness: Brightness.light,
+    ),
+  );
+
+  // Set preferred orientations
+  await SystemChrome.setPreferredOrientations([
+    DeviceOrientation.portraitUp,
+    DeviceOrientation.portraitDown,
+  ]);
+
   runApp(const MyApp());
 }
 
-class MyApp extends StatefulWidget {
+class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
   @override
-  State<MyApp> createState() => _MyAppState();
+  Widget build(BuildContext context) {
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(
+          create: (context) => AuthBloc(
+            authService: AuthService(),
+            userRepository: UserRepository(),
+          ),
+        ),
+      ],
+      child: MaterialApp(
+        title: 'CoachSync',
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.darkTheme, // Using dark theme
+        home: const AuthenticationWrapper(),
+      ),
+    );
+  }
 }
 
-class _MyAppState extends State<MyApp> {
+class AuthenticationWrapper extends StatelessWidget {
+  const AuthenticationWrapper({super.key});
+
   @override
   Widget build(BuildContext context) {
-    ThemeMode themeMode = ThemeMode.dark;
+    return BlocBuilder<AuthBloc, AuthState>(
+      builder: (context, state) {
+        if (state is AuthLoading || state is AuthInitial) {
+          return const Scaffold(
+            body: Center(
+              child: CircularProgressIndicator(),
+            ),
+          );
+        }
 
-    return MaterialApp(
-        title: 'EduSpace',
-        debugShowCheckedModeBanner: false,
-        theme: AppTheme.lightTheme,
-        darkTheme: AppTheme.darkTheme,
-        themeMode: themeMode,
-        home: Container()
+        if (state is Authenticated) {
+          return HomeScreen();
+        }
+
+        if (state is NeedRoleSelection) {
+          return const RoleSelectionScreen();
+        }
+
+        // Unauthenticated or AuthError
+        return const LoginScreen();
+      },
     );
   }
 }

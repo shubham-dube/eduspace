@@ -1,4 +1,4 @@
-package com.demo.eight_club;
+package com.eduspace.classroom;
 
 import io.flutter.embedding.android.FlutterActivity;
 

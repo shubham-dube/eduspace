@@ -24,8 +24,11 @@ dev_dependencies:
   permission_handler: ^11.0.1
   path: ^1.8.3
   cloud_firestore:
-  firebase:
-  google_sign_in
+  firebase_core:
+  firebase_auth:
+  google_sign_in: ^6.3.0
+  supabase_flutter: ^2.3.4
+  intl:
 
 flutter:
   uses-material-design: true
