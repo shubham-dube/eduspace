@@ -107,7 +107,7 @@ class BatchRepository {
     return _firestore
         .collection(_batchesCollection)
         .where('teachers', arrayContains: teacherUid)
-        .orderBy('createdAt', descending: true)
+        // .orderBy('createdAt', descending: true)
         .snapshots()
         .map((snapshot) => snapshot.docs
         .map((doc) => Batch.fromJson(doc.data()))
@@ -119,7 +119,7 @@ class BatchRepository {
     return _firestore
         .collection(_batchesCollection)
         .where('students', arrayContains: studentUid)
-        .orderBy('createdAt', descending: true)
+        // .orderBy('createdAt', descending: true)
         .snapshots()
         .map((snapshot) => snapshot.docs
         .map((doc) => Batch.fromJson(doc.data()))

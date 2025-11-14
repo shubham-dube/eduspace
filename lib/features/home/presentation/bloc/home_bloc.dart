@@ -32,30 +32,27 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     emit(HomeLoading());
 
     try {
-      // Get stats
+      // Get stats first
       final stats = event.isTeacher
           ? await _homeRepository.getTeacherStats(event.userId)
           : await _homeRepository.getStudentStats(event.userId);
-
-      // Start listening to batches
-      _batchesSubscription?.cancel();
 
       final batchesStream = event.isTeacher
           ? _batchRepository.getTeacherBatches(event.userId)
           : _batchRepository.getStudentBatches(event.userId);
 
-      _batchesSubscription = batchesStream.listen((batches) {
-        if (!isClosed) {
-          emit(HomeLoaded(stats: stats, batches: batches));
-        }
-      });
-
-      // Emit initial state with empty batches (stream will update it)
-      emit(HomeLoaded(stats: stats, batches: []));
+      await emit.forEach(
+        batchesStream,
+        onData: (batches) => HomeLoaded(
+          stats: stats,
+          batches: batches,
+        ),
+      );
     } catch (e) {
       emit(HomeError('Failed to load home data: ${e.toString()}'));
     }
   }
+
 
   Future<void> _onRefreshHomeData(
       RefreshHomeData event,

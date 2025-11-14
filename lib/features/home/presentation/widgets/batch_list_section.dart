@@ -64,15 +64,7 @@ class BatchListSection extends StatelessWidget {
             itemBuilder: (context, index) {
               return BatchCard(
                 batch: batches[index],
-                userRole: userRole,
-                onTap: () {
-                  // TODO: Navigate to batch details
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text('Batch Details - Coming Soon'),
-                    ),
-                  );
-                },
+                isTeacher: userRole=="teacher",
               );
             },
           ),
