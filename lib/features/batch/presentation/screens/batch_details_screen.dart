@@ -8,6 +8,7 @@ import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/theme/app_borders.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../home/domain/repositories/batch_repository.dart';
+import '../../../homework/presentation/screens/homework_screen.dart';
 import '../../../materials/presentation/screens/materials_screen.dart';
 import '../bloc/batch_form_bloc.dart';
 import '../widgets/batch_header.dart';
@@ -206,8 +207,14 @@ class BatchDetailsScreen extends StatelessWidget {
                         description: 'Assignments and submissions',
                         color: AppColors.secondaryAccent,
                         onTap: () {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('Homework - Coming Soon')),
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => HomeworkScreen(
+                                batchId: batchId,
+                                currentUser: authState.user,
+                              ),
+                            ),
                           );
                         },
                       ),

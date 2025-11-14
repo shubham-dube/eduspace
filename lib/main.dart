@@ -11,6 +11,8 @@ import 'features/auth/domain/services/auth_service.dart';
 import 'features/auth/presentation/bloc/auth_bloc.dart';
 import 'features/auth/presentation/screens/login_screen.dart';
 import 'features/auth/presentation/screens/role_selection_screen.dart';
+import 'features/homework/domain/repositories/homework_repository.dart';
+import 'features/homework/presentation/bloc/homework_bloc.dart';
 import 'firebase_options.dart';
 import 'keys.dart';
 
@@ -60,6 +62,9 @@ class MyApp extends StatelessWidget {
             authService: AuthService(),
             userRepository: UserRepository(),
           ),
+        ),
+        BlocProvider(
+          create: (context) => HomeworkBloc(HomeworkRepository()),
         ),
       ],
       child: MaterialApp(
