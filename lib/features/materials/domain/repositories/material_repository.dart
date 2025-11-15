@@ -66,7 +66,7 @@ class MaterialRepository {
     return _firestore
         .collection('materials')
         .where('batchId', isEqualTo: batchId)
-        // .orderBy('uploadedAt', descending: true)
+        .orderBy('uploadedAt', descending: true)
         .snapshots()
         .map((snapshot) {
       return snapshot.docs.map((doc) {
@@ -81,7 +81,7 @@ class MaterialRepository {
       final querySnapshot = await _firestore
           .collection('materials')
           .where('batchId', isEqualTo: batchId)
-          // .orderBy('uploadedAt', descending: true)
+          .orderBy('uploadedAt', descending: true)
           .get();
 
       return querySnapshot.docs.map((doc) {

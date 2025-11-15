@@ -71,7 +71,7 @@ class TestRepository {
     return _firestore
         .collection('tests')
         .where('batchId', isEqualTo: batchId)
-        // .orderBy('scheduledDate', descending: false)
+        .orderBy('scheduledDate', descending: false)
         .snapshots()
         .map((snapshot) =>
         snapshot.docs.map((doc) => TestModel.fromFirestore(doc)).toList());
@@ -161,7 +161,7 @@ class TestRepository {
         .collection('tests')
         .doc(testId)
         .collection('submissions')
-        // .orderBy('submittedAt', descending: true)
+        .orderBy('submittedAt', descending: true)
         .snapshots()
         .map((snapshot) => snapshot.docs
         .map((doc) => TestSubmission.fromFirestore(doc))

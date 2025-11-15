@@ -70,7 +70,7 @@ class HomeworkRepository {
     return _firestore
         .collection('homework')
         .where('batchId', isEqualTo: batchId)
-        // .orderBy('createdAt', descending: true)
+        .orderBy('createdAt', descending: true)
         .snapshots()
         .map((snapshot) => snapshot.docs
         .map((doc) => HomeworkModel.fromFirestore(doc))
@@ -162,7 +162,7 @@ class HomeworkRepository {
         .collection('homework')
         .doc(homeworkId)
         .collection('submissions')
-        // .orderBy('submittedAt', descending: true)
+        .orderBy('submittedAt', descending: true)
         .snapshots()
         .map((snapshot) => snapshot.docs
         .map((doc) => HomeworkSubmission.fromFirestore(doc))
