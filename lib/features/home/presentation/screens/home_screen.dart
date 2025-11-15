@@ -37,18 +37,32 @@ class HomeScreen extends StatelessWidget {
           )),
           child: Scaffold(
             backgroundColor: AppColors.base1,
-            body: SafeArea(
-              child: Column(
-                children: [
-                  // Custom App Bar
-                  HomeAppBar(user: user),
+            body: Stack(
+              children: [
+                // Positioned.fill(
+                //   child: Opacity(
+                //     opacity: 0.2,
+                //     child: Image.asset(
+                //       "assets/images/onboarding_background.png",
+                //       fit: BoxFit.cover,
+                //     ),
+                //   ),
+                // ),
 
-                  // Dashboard Content
-                  Expanded(
-                    child: _buildDashboardContent(user),
+                SafeArea(
+                  child: Column(
+                    children: [
+                      // Custom App Bar
+                      HomeAppBar(user: user),
+
+                      // Dashboard Content
+                      Expanded(
+                        child: _buildDashboardContent(user),
+                      ),
+                    ],
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
         );
