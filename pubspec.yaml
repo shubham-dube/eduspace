@@ -26,6 +26,7 @@ dependencies:
   firebase_auth:
   google_sign_in: ^6.3.0
   intl:
+  open_file:
 
 dev_dependencies:
   flutter_test:

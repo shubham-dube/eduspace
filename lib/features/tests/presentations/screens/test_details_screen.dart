@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
+import '../../../../core/network/file_download_service.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/theme/app_borders.dart';
+import '../../../../core/widgets/full_screen_image_viewer.dart';
 import '../../../auth/domain/models/app_user.dart';
 import '../../domains/repositories/test_repository.dart';
 import '../bloc/test_bloc.dart';
@@ -29,6 +31,10 @@ class TestDetailsScreen extends StatefulWidget {
 }
 
 class _TestDetailsScreenState extends State<TestDetailsScreen> {
+  final FileDownloadService _downloadService = FileDownloadService();
+  bool _isDownloading = false;
+  double _downloadProgress = 0.0;
+  String? _downloadedFilePath;
 
   @override
   void initState() {
@@ -40,6 +46,21 @@ class _TestDetailsScreenState extends State<TestDetailsScreen> {
       ));
     super.initState();
   }
+
+  bool _isImage(String fileName) {
+    final ext = fileName.toLowerCase().split('.').last;
+    return ['jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp'].contains(ext);
+  }
+
+  Future<void> _checkFileExists(String fileName) async {
+    final filePath = await _downloadService.getFilePath(fileName);
+    if (mounted) {
+      setState(() {
+        _downloadedFilePath = filePath;
+      });
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -82,6 +103,9 @@ class _TestDetailsScreenState extends State<TestDetailsScreen> {
                 backgroundColor: AppColors.negative,
               ),
             );
+          }
+          if (state is TestDetailsLoaded && state.test.fileUrl != null) {
+            _checkFileExists(state.test.fileName!);
           }
         },
         builder: (context, state) {
@@ -141,7 +165,10 @@ class _TestDetailsScreenState extends State<TestDetailsScreen> {
                     AppSpacing.verticalSpaceLG,
                     _buildSectionTitle('Question Paper'),
                     AppSpacing.verticalSpaceSM,
-                    _buildAttachment(test.fileName!, test.fileUrl!),
+                    if (_isDownloading)
+                      _buildDownloadProgress()
+                    else
+                      _buildAttachment(test.fileName!, test.fileUrl!),
                   ],
                   AppSpacing.verticalSpaceXXL,
                   if (!widget.isTeacher) ...[
@@ -163,6 +190,51 @@ class _TestDetailsScreenState extends State<TestDetailsScreen> {
 
           return const SizedBox.shrink();
         },
+      ),
+    );
+  }
+
+  Widget _buildDownloadProgress() {
+    return Container(
+      padding: AppSpacing.paddingMD,
+      decoration: BoxDecoration(
+        color: AppColors.surfaceWhite1,
+        borderRadius: AppBorders.borderRadiusSM,
+        border: Border.all(color: AppColors.border1),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              SizedBox(
+                width: 16,
+                height: 16,
+                child: CircularProgressIndicator(
+                  value: _downloadProgress,
+                  strokeWidth: 2,
+                  valueColor: AlwaysStoppedAnimation(AppColors.primaryAccent),
+                ),
+              ),
+              AppSpacing.horizontalSpaceSM,
+              Expanded(
+                child: Text(
+                  'Downloading... ${(_downloadProgress * 100).toStringAsFixed(0)}%',
+                  style: AppTextStyles.b1Regular.copyWith(
+                    color: AppColors.primaryAccent,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          AppSpacing.verticalSpaceXS,
+          LinearProgressIndicator(
+            value: _downloadProgress,
+            backgroundColor: AppColors.surfaceWhite2,
+            valueColor: AlwaysStoppedAnimation(AppColors.primaryAccent),
+            minHeight: 3,
+          ),
+        ],
       ),
     );
   }
@@ -246,8 +318,10 @@ class _TestDetailsScreenState extends State<TestDetailsScreen> {
   }
 
   Widget _buildAttachment(String fileName, String fileUrl) {
+    final isImage = _isImage(fileName);
+
     return InkWell(
-      onTap: () => _openFile(fileUrl),
+      onTap: _isDownloading ? null : () => _handleFileTap(fileName, fileUrl),
       child: Container(
         padding: AppSpacing.paddingMD,
         decoration: BoxDecoration(
@@ -257,28 +331,184 @@ class _TestDetailsScreenState extends State<TestDetailsScreen> {
         ),
         child: Row(
           children: [
-            const Icon(
-              Icons.insert_drive_file,
+            Icon(
+              isImage ? Icons.image : Icons.insert_drive_file,
               color: AppColors.primaryAccent,
               size: 24,
             ),
             AppSpacing.horizontalSpaceMD,
             Expanded(
-              child: Text(
-                fileName,
-                style: AppTextStyles.b1Regular.text1,
-                overflow: TextOverflow.ellipsis,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    fileName,
+                    style: AppTextStyles.b1Regular.text1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  if (_downloadedFilePath != null) ...[
+                    AppSpacing.verticalSpaceXS,
+                    Row(
+                      children: [
+                        Icon(
+                          Icons.check_circle,
+                          size: 12,
+                          color: AppColors.positive,
+                        ),
+                        AppSpacing.horizontalSpaceXS,
+                        Text(
+                          'Downloaded',
+                          style: AppTextStyles.s2Regular.copyWith(
+                            color: AppColors.positive,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ],
               ),
             ),
-            const Icon(
-              Icons.download,
-              color: AppColors.text3,
+            Icon(
+              _downloadedFilePath != null
+                  ? (isImage ? Icons.visibility : Icons.file_open)
+                  : Icons.download,
+              color: AppColors.primaryAccent,
               size: 20,
             ),
           ],
         ),
       ),
     );
+  }
+
+  Future<void> _handleFileTap(String fileName, String fileUrl) async {
+    final isImage = _isImage(fileName);
+
+    if (isImage) {
+      await _downloadAndOpenImage(fileName, fileUrl);
+    } else {
+      await _downloadAndOpenFile(fileName, fileUrl);
+    }
+  }
+
+  Future<void> _downloadAndOpenImage(String fileName, String fileUrl) async {
+    try {
+      // Check if already downloaded
+      if (_downloadedFilePath != null) {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => FullScreenImageViewer(
+              imageUrl: fileUrl,
+              title: fileName,
+              fileDownloadService: _downloadService,
+              filePath: _downloadedFilePath!,
+            ),
+          ),
+        );
+        return;
+      }
+
+      // Start download
+      setState(() {
+        _isDownloading = true;
+        _downloadProgress = 0.0;
+      });
+
+      final filePath = await _downloadService.downloadFile(
+        url: fileUrl,
+        fileName: fileName,
+        onProgress: (received, total) {
+          if (total != -1) {
+            setState(() {
+              _downloadProgress = received / total;
+            });
+          }
+        },
+      );
+
+      setState(() {
+        _isDownloading = false;
+        _downloadedFilePath = filePath;
+      });
+
+      // Open image viewer
+      if (mounted) {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => FullScreenImageViewer(
+              imageUrl: fileUrl,
+              title: fileName,
+              fileDownloadService: _downloadService,
+              filePath: filePath,
+            ),
+          ),
+        );
+      }
+    } catch (e) {
+      setState(() {
+        _isDownloading = false;
+      });
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Error: ${e.toString()}'),
+            backgroundColor: AppColors.negative,
+          ),
+        );
+      }
+    }
+  }
+
+  Future<void> _downloadAndOpenFile(String fileName, String fileUrl) async {
+    try {
+      // Check if already downloaded
+      if (_downloadedFilePath != null) {
+        await _downloadService.openFile(_downloadedFilePath!);
+        return;
+      }
+
+      // Start download
+      setState(() {
+        _isDownloading = true;
+        _downloadProgress = 0.0;
+      });
+
+      final filePath = await _downloadService.downloadFile(
+        url: fileUrl,
+        fileName: fileName,
+        onProgress: (received, total) {
+          if (total != -1) {
+            setState(() {
+              _downloadProgress = received / total;
+            });
+          }
+        },
+      );
+
+      setState(() {
+        _isDownloading = false;
+        _downloadedFilePath = filePath;
+      });
+
+      // Open file with external app
+      await _downloadService.openFile(filePath);
+    } catch (e) {
+      setState(() {
+        _isDownloading = false;
+      });
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Error: ${e.toString()}'),
+            backgroundColor: AppColors.negative,
+          ),
+        );
+      }
+    }
   }
 
   Widget _buildSubmittedStatus(submission) {
@@ -415,10 +645,4 @@ class _TestDetailsScreenState extends State<TestDetailsScreen> {
     );
   }
 
-  Future<void> _openFile(String url) async {
-    final uri = Uri.parse(url);
-    if (await canLaunchUrl(uri)) {
-      await launchUrl(uri, mode: LaunchMode.externalApplication);
-    }
-  }
 }
