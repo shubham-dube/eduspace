@@ -83,11 +83,10 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       SignInWithGoogleRequested event,
       Emitter<AuthState> emit,
       ) async {
-    // emit(AuthLoading());
+    emit(AuthLoading());
 
     try {
       final userCredential = await _authService.signInWithGoogle();
-      print(userCredential);
 
       if (userCredential == null) {
         emit(Unauthenticated());
@@ -95,12 +94,9 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       }
 
       final firebaseUser = userCredential.user!;
-      print("hihihihi");
 
       // Check if user exists in Firestore
       final userExists = await _userRepository.userExists(firebaseUser.uid);
-      print(userExists);
-
       if (!userExists) {
         // Create new user
         final newUser = AppUser.fromFirebaseUser(
@@ -112,12 +108,10 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         );
 
         await _userRepository.createOrUpdateUser(newUser);
-        print("hihihihs5252");
         emit(NeedRoleSelection(newUser));
       } else {
         // Get existing user
         final appUser = await _userRepository.getUserByUid(firebaseUser.uid);
-        print("hgcfvdbhcgxv");
 
         if (appUser == null) {
           emit(AuthError('User data not found'));

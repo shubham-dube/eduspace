@@ -13,6 +13,8 @@
 migrate_working_dir/
 
 keys.dart
+android/key.properties
+android/eduspace.keystore
 
 
 firebase.json
