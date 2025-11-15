@@ -86,20 +86,18 @@ class _DualRoleDashboardState extends State<DualRoleDashboard> {
         AppSpacing.verticalSpaceLG,
 
         // Dashboard Content
-        Expanded(
-          child: AnimatedSwitcher(
-            duration: const Duration(milliseconds: 300),
-            switchInCurve: Curves.easeInOut,
-            switchOutCurve: Curves.easeInOut,
-            child: _selectedIndex == 0
-                ? TeacherDashboard(
-              key: const ValueKey('teacher'),
-              user: widget.user,
-            )
-                : StudentDashboard(
-              key: const ValueKey('student'),
-              user: widget.user,
-            ),
+        AnimatedSwitcher(
+          duration: const Duration(milliseconds: 300),
+          switchInCurve: Curves.easeInOut,
+          switchOutCurve: Curves.easeInOut,
+          child: _selectedIndex == 0
+              ? TeacherDashboard(
+            key: const ValueKey('teacher'),
+            user: widget.user,
+          )
+              : StudentDashboard(
+            key: const ValueKey('student'),
+            user: widget.user,
           ),
         ),
       ],

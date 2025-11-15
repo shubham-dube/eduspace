@@ -50,43 +50,14 @@ class TeacherDashboard extends StatelessWidget {
               userId: user.uid,
               isTeacher: true,
             ));
-            await Future.delayed(const Duration(milliseconds: 500));
           },
           child: SingleChildScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
             padding: AppSpacing.paddingLG,
             child: Column(
+              mainAxisAlignment: MainAxisAlignment.start,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Role Badge
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                  decoration: BoxDecoration(
-                    color: AppColors.primaryAccent.withOpacity(0.1),
-                    borderRadius: AppBorders.borderRadiusXS,
-                    border: Border.all(
-                      color: AppColors.primaryAccent.withOpacity(0.3),
-                      width: 1,
-                    ),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(Icons.school, size: 16, color: AppColors.primaryAccent),
-                      AppSpacing.horizontalSpaceXS,
-                      Text(
-                        'Teacher Mode',
-                        style: AppTextStyles.s1Bold.copyWith(
-                          color: AppColors.primaryAccent,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-
-                AppSpacing.verticalSpaceXL,
-
-                // Stats Section
                 Text('Overview', style: AppTextStyles.h3Bold),
                 AppSpacing.verticalSpaceMD,
 
@@ -114,6 +85,19 @@ class TeacherDashboard extends StatelessWidget {
 
                 AppSpacing.verticalSpaceXL,
 
+                // Batches List
+                BatchListSection(
+                  batches: batches,
+                  userRole: 'teacher',
+                  onCreateBatch: () {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('Create Batch - Coming Next')),
+                    );
+                  },
+                ),
+
+                AppSpacing.verticalSpaceXL,
+
                 // Quick Actions
                 Text('Quick Actions', style: AppTextStyles.h3Bold),
                 AppSpacing.verticalSpaceMD,
@@ -136,45 +120,6 @@ class TeacherDashboard extends StatelessWidget {
                         isTeacher: true,
                       ));
                     }
-                  },
-                ),
-
-                AppSpacing.verticalSpaceMD,
-
-                QuickActionCard(
-                  icon: Icons.upload_file_outlined,
-                  title: 'Upload Material',
-                  description: 'Share study materials with students',
-                  onTap: () {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Upload Material - Coming Soon')),
-                    );
-                  },
-                ),
-
-                AppSpacing.verticalSpaceMD,
-
-                QuickActionCard(
-                  icon: Icons.assignment_outlined,
-                  title: 'Create Homework',
-                  description: 'Assign homework to your batches',
-                  onTap: () {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Create Homework - Coming Soon')),
-                    );
-                  },
-                ),
-
-                AppSpacing.verticalSpaceXL,
-
-                // Batches List
-                BatchListSection(
-                  batches: batches,
-                  userRole: 'teacher',
-                  onCreateBatch: () {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Create Batch - Coming Next')),
-                    );
                   },
                 ),
               ],

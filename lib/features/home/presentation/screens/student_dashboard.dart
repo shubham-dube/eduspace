@@ -51,41 +51,14 @@ class StudentDashboard extends StatelessWidget {
               userId: user.uid,
               isTeacher: false,
             ));
-            await Future.delayed(const Duration(milliseconds: 500));
           },
           child: SingleChildScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
             padding: AppSpacing.paddingLG,
             child: Column(
+              mainAxisAlignment: MainAxisAlignment.start,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Role Badge
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                  decoration: BoxDecoration(
-                    color: AppColors.secondaryAccent.withOpacity(0.1),
-                    borderRadius: AppBorders.borderRadiusXS,
-                    border: Border.all(
-                      color: AppColors.secondaryAccent.withOpacity(0.3),
-                      width: 1,
-                    ),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(Icons.person, size: 16, color: AppColors.secondaryAccent),
-                      AppSpacing.horizontalSpaceXS,
-                      Text(
-                        'Student Mode',
-                        style: AppTextStyles.s1Bold.copyWith(
-                          color: AppColors.secondaryAccent,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-
-                AppSpacing.verticalSpaceXL,
 
                 // Stats Section
                 Text('Overview', style: AppTextStyles.h3Bold),
@@ -115,6 +88,18 @@ class StudentDashboard extends StatelessWidget {
 
                 AppSpacing.verticalSpaceXL,
 
+                BatchListSection(
+                  batches: batches,
+                  userRole: 'student',
+                  onJoinBatch: () {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('Join Batch - Coming Next')),
+                    );
+                  },
+                ),
+
+                AppSpacing.verticalSpaceXL,
+
                 // Quick Actions
                 Text('Quick Actions', style: AppTextStyles.h3Bold),
                 AppSpacing.verticalSpaceMD,
@@ -140,44 +125,6 @@ class StudentDashboard extends StatelessWidget {
                   },
                 ),
 
-                AppSpacing.verticalSpaceMD,
-
-                QuickActionCard(
-                  icon: Icons.folder_outlined,
-                  title: 'Browse Materials',
-                  description: 'Access study materials',
-                  onTap: () {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Materials - Coming Soon')),
-                    );
-                  },
-                ),
-
-                AppSpacing.verticalSpaceMD,
-
-                QuickActionCard(
-                  icon: Icons.assignment_turned_in_outlined,
-                  title: 'Submit Homework',
-                  description: 'View and submit pending homework',
-                  onTap: () {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Homework - Coming Soon')),
-                    );
-                  },
-                ),
-
-                AppSpacing.verticalSpaceXL,
-
-                // Batches List
-                BatchListSection(
-                  batches: batches,
-                  userRole: 'student',
-                  onJoinBatch: () {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Join Batch - Coming Next')),
-                    );
-                  },
-                ),
               ],
             ),
           ),
