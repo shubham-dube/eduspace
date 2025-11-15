@@ -223,6 +223,7 @@ class _BatchDetailsScreenState extends State<BatchDetailsScreen> {
                             builder: (context) => HomeworkScreen(
                               batchId: widget.batchId,
                               currentUser: authState.user,
+                              isTeacher: isTeacher,
                             ),
                           ),
                         );
@@ -243,6 +244,7 @@ class _BatchDetailsScreenState extends State<BatchDetailsScreen> {
                             builder: (context) => TestsScreen(
                               batchId: widget.batchId,
                               currentUser: authState.user,
+                              isTeacher: isTeacher,
                             ),
                           ),
                         );
@@ -284,6 +286,7 @@ class _BatchDetailsScreenState extends State<BatchDetailsScreen> {
                             builder: (context) => AnnouncementsScreen(
                               batchId: widget.batchId,
                               currentUser: authState.user,
+                              isTeacher: isTeacher,
                             ),
                           ),
                         );

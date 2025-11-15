@@ -14,11 +14,13 @@ import 'create_announcement_screen.dart';
 class AnnouncementsScreen extends StatefulWidget {
   final String batchId;
   final AppUser currentUser;
+  final bool isTeacher;
 
   const AnnouncementsScreen({
     super.key,
     required this.batchId,
     required this.currentUser,
+    required this.isTeacher
   });
 
   @override
@@ -45,9 +47,9 @@ class _AnnouncementsScreenState extends State<AnnouncementsScreen> {
         ),
         title: Text('Announcements', style: AppTextStyles.h3Bold),
       ),
-      floatingActionButton: widget.currentUser.isTeacher
+      floatingActionButton: widget.isTeacher
           ? FloatingActionButton.extended(
-        onPressed: () => _navigateToCreate(context),
+        onPressed: () => widget.isTeacher ? _navigateToCreate(context) : null,
         backgroundColor: AppColors.primaryAccent,
         icon: Icon(Icons.add, color: AppColors.text1),
         label: Text('Create', style: AppTextStyles.b2Bold),
@@ -107,13 +109,13 @@ class _AnnouncementsScreenState extends State<AnnouncementsScreen> {
                       padding: const EdgeInsets.only(bottom: 12),
                       child: AnnouncementCard(
                         announcement: announcement,
-                        isTeacher: widget.currentUser.isTeacher,
+                        isTeacher: widget.isTeacher,
                         currentUserId: widget.currentUser.uid,
                         onTap: () => _showAnnouncementDetails(context, announcement),
-                        onPin: widget.currentUser.isTeacher
+                        onPin: widget.isTeacher
                             ? () => _togglePin(context, announcement)
                             : null,
-                        onDelete: widget.currentUser.isTeacher
+                        onDelete: widget.isTeacher
                             ? () => _deleteAnnouncement(context, announcement)
                             : null,
                       ),
@@ -142,13 +144,13 @@ class _AnnouncementsScreenState extends State<AnnouncementsScreen> {
                       padding: const EdgeInsets.only(bottom: 12),
                       child: AnnouncementCard(
                         announcement: announcement,
-                        isTeacher: widget.currentUser.isTeacher,
+                        isTeacher: widget.isTeacher,
                         currentUserId: widget.currentUser.uid,
                         onTap: () => _showAnnouncementDetails(context, announcement),
-                        onPin: widget.currentUser.isTeacher
+                        onPin: widget.isTeacher
                             ? () => _togglePin(context, announcement)
                             : null,
-                        onDelete: widget.currentUser.isTeacher
+                        onDelete: widget.isTeacher
                             ? () => _deleteAnnouncement(context, announcement)
                             : null,
                       ),
@@ -185,12 +187,12 @@ class _AnnouncementsScreenState extends State<AnnouncementsScreen> {
           Text('No Announcements Yet', style: AppTextStyles.h3Bold),
           AppSpacing.verticalSpaceXS,
           Text(
-            widget.currentUser.isTeacher
+            widget.isTeacher
                 ? 'Create your first announcement'
                 : 'No announcements have been posted',
             style: AppTextStyles.b2Regular.text3,
           ),
-          if (widget.currentUser.isTeacher) ...[
+          if (widget.isTeacher) ...[
             AppSpacing.verticalSpaceXL,
             ElevatedButton.icon(
               onPressed: () => _navigateToCreate(context),
@@ -222,12 +224,12 @@ class _AnnouncementsScreenState extends State<AnnouncementsScreen> {
     );
   }
 
-  void _showAnnouncementDetails(BuildContext context, announcement) {
+  void _showAnnouncementDetails(BuildContext context, AnnouncementModel announcement) {
     // Mark as read if not teacher
-    if (!widget.currentUser.isTeacher && !announcement.readBy.contains(widget.currentUser.uid)) {
+    if (!widget.isTeacher && !announcement.readBy.contains(widget.currentUser.uid)) {
       context.read<AnnouncementBloc>().add(
         MarkAnnouncementAsRead(
-          announcementId: announcement.id,
+          announcementId: announcement.announcementId,
           userId: widget.currentUser.uid,
         ),
       );

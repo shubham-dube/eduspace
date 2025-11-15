@@ -14,11 +14,13 @@ import 'submit_homework_screen.dart';
 class HomeworkDetailsScreen extends StatefulWidget {
   final String homeworkId;
   final AppUser currentUser;
+  final bool isTeacher;
 
   const HomeworkDetailsScreen({
     super.key,
     required this.homeworkId,
     required this.currentUser,
+    required this.isTeacher
   });
 
   @override
@@ -55,7 +57,7 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
           style: AppTextStyles.h2Bold.text1,
         ),
         actions: [
-          if (widget.currentUser.isTeacher)
+          if (widget.isTeacher)
             IconButton(
               icon: const Icon(Icons.people, color: AppColors.primaryAccent),
               onPressed: () {
@@ -131,13 +133,13 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
                     _buildAttachment(homework.fileName!, homework.fileUrl!),
                   ],
                   AppSpacing.verticalSpaceXXL,
-                  if (widget.currentUser.isStudent) ...[
+                  if (!widget.isTeacher) ...[
                     if (hasSubmitted)
                       _buildSubmittedStatus(state.userSubmission!)
                     else
                       _buildSubmitButton(context, homework),
                   ],
-                  if (widget.currentUser.isTeacher) ...[
+                  if (widget.isTeacher) ...[
                     _buildSubmissionsButton(
                       context,
                       state.allSubmissions.length,

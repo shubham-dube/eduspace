@@ -14,11 +14,13 @@ import 'homework_details_screen.dart';
 class HomeworkScreen extends StatefulWidget {
   final String batchId;
   final AppUser currentUser;
+  final bool isTeacher;
 
   const HomeworkScreen({
     super.key,
     required this.batchId,
     required this.currentUser,
+    required this.isTeacher
   });
 
   @override
@@ -49,7 +51,7 @@ class _HomeworkScreenState extends State<HomeworkScreen> {
           style: AppTextStyles.h2Bold.text1,
         ),
         actions: [
-          if (widget.currentUser.isTeacher)
+          if (widget.isTeacher)
             IconButton(
               icon: const Icon(Icons.add, color: AppColors.primaryAccent),
               onPressed: () {
@@ -112,7 +114,11 @@ class _HomeworkScreenState extends State<HomeworkScreen> {
                       Navigator.push(
                         context,
                         MaterialPageRoute(builder: (context)=>
-                            HomeworkDetailsScreen(homeworkId: homework.homeworkId, currentUser: widget.currentUser,))
+                            HomeworkDetailsScreen(
+                              homeworkId: homework.homeworkId,
+                              currentUser: widget.currentUser,
+                              isTeacher: widget.isTeacher
+                            ))
                       );
                     },
                   );
@@ -144,7 +150,7 @@ class _HomeworkScreenState extends State<HomeworkScreen> {
           ),
           AppSpacing.verticalSpaceSM,
           Text(
-            widget.currentUser.isTeacher
+            widget.isTeacher
                 ? 'Create homework to assign to students'
                 : 'No homework has been assigned',
             style: AppTextStyles.b2Regular.text3,

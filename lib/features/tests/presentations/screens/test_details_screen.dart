@@ -15,11 +15,13 @@ import 'test_submissions_screen.dart';
 class TestDetailsScreen extends StatefulWidget {
   final String testId;
   final AppUser currentUser;
+  final bool isTeacher;
 
   const TestDetailsScreen({
     super.key,
     required this.testId,
     required this.currentUser,
+    required this.isTeacher
   });
 
   @override
@@ -54,7 +56,7 @@ class _TestDetailsScreenState extends State<TestDetailsScreen> {
           style: AppTextStyles.h2Bold.text1,
         ),
         actions: [
-          if (widget.currentUser.isTeacher)
+          if (widget.isTeacher)
             IconButton(
               icon: const Icon(Icons.people, color: AppColors.primaryAccent),
               onPressed: () {
@@ -142,13 +144,13 @@ class _TestDetailsScreenState extends State<TestDetailsScreen> {
                     _buildAttachment(test.fileName!, test.fileUrl!),
                   ],
                   AppSpacing.verticalSpaceXXL,
-                  if (widget.currentUser.isStudent) ...[
+                  if (!widget.isTeacher) ...[
                     if (hasSubmitted)
                       _buildSubmittedStatus(state.userSubmission!)
                     else
                       _buildSubmitButton(context, test),
                   ],
-                  if (widget.currentUser.isTeacher) ...[
+                  if (widget.isTeacher) ...[
                     _buildSubmissionsButton(
                       context,
                       state.allSubmissions.length,

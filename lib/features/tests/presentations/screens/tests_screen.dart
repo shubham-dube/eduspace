@@ -13,11 +13,13 @@ import 'create_test_screen.dart';
 class TestsScreen extends StatefulWidget {
   final String batchId;
   final AppUser currentUser;
+  final bool isTeacher;
 
   const TestsScreen({
     super.key,
     required this.batchId,
     required this.currentUser,
+    required this.isTeacher
   });
 
   @override
@@ -47,7 +49,7 @@ class _TestsScreenState extends State<TestsScreen> {
           style: AppTextStyles.h2Bold.text1,
         ),
         actions: [
-          if (widget.currentUser.isTeacher)
+          if (widget.isTeacher)
             IconButton(
               icon: const Icon(Icons.add, color: AppColors.primaryAccent),
               onPressed: () {
@@ -122,7 +124,8 @@ class _TestsScreenState extends State<TestsScreen> {
                               MaterialPageRoute(builder: (context) =>
                                   TestDetailsScreen(
                                       testId: test.testId,
-                                      currentUser: widget.currentUser
+                                      currentUser: widget.currentUser,
+                                      isTeacher: widget.isTeacher
                                   )
                               )
                             );
@@ -148,7 +151,8 @@ class _TestsScreenState extends State<TestsScreen> {
                             MaterialPageRoute(builder: (context) =>
                                 TestDetailsScreen(
                                     testId: test.testId,
-                                    currentUser: widget.currentUser
+                                    currentUser: widget.currentUser,
+                                  isTeacher: widget.isTeacher,
                                 )
                             );
                           },
@@ -191,7 +195,7 @@ class _TestsScreenState extends State<TestsScreen> {
           ),
           AppSpacing.verticalSpaceSM,
           Text(
-            widget.currentUser.isTeacher
+            widget.isTeacher
                 ? 'Create a test to assess students'
                 : 'No tests have been scheduled',
             style: AppTextStyles.b2Regular.text3,

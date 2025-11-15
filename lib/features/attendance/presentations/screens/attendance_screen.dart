@@ -30,9 +30,11 @@ class AttendanceScreen extends StatefulWidget {
 }
 
 class _AttendanceScreenState extends State<AttendanceScreen> {
+  bool isTeacher = false;
 
   @override
   void initState() {
+    isTeacher = widget.batch.teachers.contains(widget.currentUser.uid);
     context.read<AttendanceBloc>().add(
         LoadAttendanceSessions(
       batchId: widget.batchId,
@@ -91,7 +93,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
               child: ListView(
                 padding: AppSpacing.paddingLG,
                 children: [
-                  if (widget.currentUser.isTeacher) _buildQuickActions(context),
+                  if (isTeacher) _buildQuickActions(context),
                   AppSpacing.verticalSpaceLG,
                   _buildOverviewCards(state),
                   AppSpacing.verticalSpaceLG,
@@ -293,7 +295,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
               batch: widget.batch,
               currentUser: widget.currentUser,
               date: session.date,
-              isViewOnly: !widget.currentUser.isTeacher,
+              isViewOnly: !isTeacher,
             ),
           ),
         );
@@ -427,7 +429,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
           ),
           AppSpacing.verticalSpaceSM,
           Text(
-            widget.currentUser.isTeacher
+            isTeacher
                 ? 'Mark attendance to get started'
                 : 'No attendance has been marked yet',
             style: AppTextStyles.b2Regular.text3,
