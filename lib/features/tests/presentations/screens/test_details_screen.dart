@@ -637,6 +637,7 @@ class _TestDetailsScreenState extends State<TestDetailsScreen> {
             borderRadius: AppBorders.borderRadiusSM,
           ),
         ),
+
         child: Text(
           'View Submissions ($count)',
           style: AppTextStyles.b1Bold.copyWith(color: AppColors.base1),

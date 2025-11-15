@@ -473,6 +473,7 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
         _isDownloading = false;
       });
 
+
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
