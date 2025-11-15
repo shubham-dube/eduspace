@@ -12,7 +12,7 @@ import '../bloc/test_bloc.dart';
 import 'submit_test_screen.dart';
 import 'test_submissions_screen.dart';
 
-class TestDetailsScreen extends StatelessWidget {
+class TestDetailsScreen extends StatefulWidget {
   final String testId;
   final AppUser currentUser;
 
@@ -23,136 +23,144 @@ class TestDetailsScreen extends StatelessWidget {
   });
 
   @override
+  State<TestDetailsScreen> createState() => _TestDetailsScreenState();
+}
+
+class _TestDetailsScreenState extends State<TestDetailsScreen> {
+
+  @override
+  void initState() {
+    context.read<TestBloc>()
+      ..add(LoadTestDetails(widget.testId))
+      ..add(LoadSubmission(
+        testId: widget.testId,
+        studentId: widget.currentUser.uid,
+      ));
+    super.initState();
+  }
+  @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (context) => TestBloc(TestRepository())
-        ..add(LoadTestDetails(testId))
-        ..add(LoadSubmission(
-          testId: testId,
-          studentId: currentUser.uid,
-        ))
-        ..add(LoadAllSubmissions(testId)),
-      child: Scaffold(
+    return Scaffold(
+      backgroundColor: AppColors.base1,
+      appBar: AppBar(
         backgroundColor: AppColors.base1,
-        appBar: AppBar(
-          backgroundColor: AppColors.base1,
-          elevation: 0,
-          leading: IconButton(
-            icon: const Icon(Icons.arrow_back, color: AppColors.text1),
-            onPressed: () => Navigator.pop(context),
-          ),
-          title: Text(
-            'Test Details',
-            style: AppTextStyles.h2Bold.text1,
-          ),
-          actions: [
-            if (currentUser.isTeacher)
-              IconButton(
-                icon: const Icon(Icons.people, color: AppColors.primaryAccent),
-                onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => TestSubmissionsScreen(
-                        testId: testId,
-                      ),
+        elevation: 0,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back, color: AppColors.text1),
+          onPressed: () => Navigator.pop(context),
+        ),
+        title: Text(
+          'Test Details',
+          style: AppTextStyles.h2Bold.text1,
+        ),
+        actions: [
+          if (widget.currentUser.isTeacher)
+            IconButton(
+              icon: const Icon(Icons.people, color: AppColors.primaryAccent),
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => TestSubmissionsScreen(
+                      testId: widget.testId,
                     ),
-                  );
-                },
+                  ),
+                );
+              },
+            ),
+        ],
+      ),
+      body: BlocConsumer<TestBloc, TestState>(
+        buildWhen: (prev, curr) => curr is TestDetailsLoaded || curr is TestDetailsLoadError || curr is TestDetailsLoading,
+        listener: (context, state) {
+          if (state is TestDetailsLoadError) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(state.message),
+                backgroundColor: AppColors.negative,
               ),
-          ],
-        ),
-        body: BlocConsumer<TestBloc, TestState>(
-          listener: (context, state) {
-            if (state is TestError) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(state.message),
-                  backgroundColor: AppColors.negative,
-                ),
-              );
-            }
-          },
-          builder: (context, state) {
-            if (state is TestLoading) {
-              return const Center(
-                child: CircularProgressIndicator(
-                  color: AppColors.primaryAccent,
-                ),
-              );
-            }
+            );
+          }
+        },
+        builder: (context, state) {
+          if (state is TestDetailsLoading) {
+            return const Center(
+              child: CircularProgressIndicator(
+                color: AppColors.primaryAccent,
+              ),
+            );
+          }
 
-            if (state is TestDetailsLoaded) {
-              final test = state.test;
-              final hasSubmitted = state.userSubmission != null;
+          if (state is TestDetailsLoaded) {
+            final test = state.test;
+            final hasSubmitted = state.userSubmission != null;
 
-              return SingleChildScrollView(
-                padding: AppSpacing.paddingLG,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _buildStatusBadge(test),
-                    AppSpacing.verticalSpaceSM,
-                    _buildTypeBadge(test),
+            return SingleChildScrollView(
+              padding: AppSpacing.paddingLG,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _buildStatusBadge(test),
+                  AppSpacing.verticalSpaceSM,
+                  _buildTypeBadge(test),
+                  AppSpacing.verticalSpaceLG,
+                  Text(
+                    test.title,
+                    style: AppTextStyles.h2Bold.text1,
+                  ),
+                  AppSpacing.verticalSpaceSM,
+                  _buildInfoRow(
+                    Icons.person,
+                    'Created by ${test.creatorName}',
+                  ),
+                  AppSpacing.verticalSpaceXS,
+                  _buildInfoRow(
+                    Icons.calendar_today,
+                    'Scheduled: ${DateFormat('MMM dd, yyyy').format(test.scheduledDate)}',
+                  ),
+                  AppSpacing.verticalSpaceXS,
+                  _buildInfoRow(
+                    Icons.timer,
+                    'Duration: ${test.duration} minutes',
+                  ),
+                  AppSpacing.verticalSpaceXS,
+                  _buildInfoRow(
+                    Icons.grade,
+                    'Total Marks: ${test.totalMarks}',
+                  ),
+                  AppSpacing.verticalSpaceLG,
+                  _buildSectionTitle('Description'),
+                  AppSpacing.verticalSpaceSM,
+                  Text(
+                    test.description,
+                    style: AppTextStyles.b1Regular.text2,
+                  ),
+                  if (test.fileUrl != null) ...[
                     AppSpacing.verticalSpaceLG,
-                    Text(
-                      test.title,
-                      style: AppTextStyles.h2Bold.text1,
-                    ),
+                    _buildSectionTitle('Question Paper'),
                     AppSpacing.verticalSpaceSM,
-                    _buildInfoRow(
-                      Icons.person,
-                      'Created by ${test.creatorName}',
-                    ),
-                    AppSpacing.verticalSpaceXS,
-                    _buildInfoRow(
-                      Icons.calendar_today,
-                      'Scheduled: ${DateFormat('MMM dd, yyyy').format(test.scheduledDate)}',
-                    ),
-                    AppSpacing.verticalSpaceXS,
-                    _buildInfoRow(
-                      Icons.timer,
-                      'Duration: ${test.duration} minutes',
-                    ),
-                    AppSpacing.verticalSpaceXS,
-                    _buildInfoRow(
-                      Icons.grade,
-                      'Total Marks: ${test.totalMarks}',
-                    ),
-                    AppSpacing.verticalSpaceLG,
-                    _buildSectionTitle('Description'),
-                    AppSpacing.verticalSpaceSM,
-                    Text(
-                      test.description,
-                      style: AppTextStyles.b1Regular.text2,
-                    ),
-                    if (test.fileUrl != null) ...[
-                      AppSpacing.verticalSpaceLG,
-                      _buildSectionTitle('Question Paper'),
-                      AppSpacing.verticalSpaceSM,
-                      _buildAttachment(test.fileName!, test.fileUrl!),
-                    ],
-                    AppSpacing.verticalSpaceXXL,
-                    if (currentUser.isStudent) ...[
-                      if (hasSubmitted)
-                        _buildSubmittedStatus(state.userSubmission!)
-                      else
-                        _buildSubmitButton(context, test),
-                    ],
-                    if (currentUser.isTeacher) ...[
-                      _buildSubmissionsButton(
-                        context,
-                        state.allSubmissions.length,
-                      ),
-                    ],
+                    _buildAttachment(test.fileName!, test.fileUrl!),
                   ],
-                ),
-              );
-            }
+                  AppSpacing.verticalSpaceXXL,
+                  if (widget.currentUser.isStudent) ...[
+                    if (hasSubmitted)
+                      _buildSubmittedStatus(state.userSubmission!)
+                    else
+                      _buildSubmitButton(context, test),
+                  ],
+                  if (widget.currentUser.isTeacher) ...[
+                    _buildSubmissionsButton(
+                      context,
+                      state.allSubmissions.length,
+                    ),
+                  ],
+                ],
+              ),
+            );
+          }
 
-            return const SizedBox.shrink();
-          },
-        ),
+          return const SizedBox.shrink();
+        },
       ),
     );
   }
@@ -356,8 +364,8 @@ class TestDetailsScreen extends StatelessWidget {
             context,
             MaterialPageRoute(
               builder: (context) => SubmitTestScreen(
-                testId: testId,
-                currentUser: currentUser,
+                testId: widget.testId,
+                currentUser: widget.currentUser,
               ),
             ),
           );
@@ -386,7 +394,7 @@ class TestDetailsScreen extends StatelessWidget {
             context,
             MaterialPageRoute(
               builder: (context) => TestSubmissionsScreen(
-                testId: testId,
+                testId: widget.testId,
               ),
             ),
           );

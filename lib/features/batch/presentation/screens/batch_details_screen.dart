@@ -6,6 +6,8 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/theme/app_borders.dart';
+import '../../../announcement/presentations/screens/announcement_screen.dart';
+import '../../../attendance/presentations/screens/attendance_screen.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../home/domain/repositories/batch_repository.dart';
 import '../../../homework/presentation/screens/homework_screen.dart';
@@ -248,8 +250,15 @@ class BatchDetailsScreen extends StatelessWidget {
                         description: 'Track attendance records',
                         color: AppColors.positive,
                         onTap: () {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('Attendance - Coming Soon')),
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => AttendanceScreen(
+                                batchId: batchId,
+                                batch: batch,
+                                currentUser: authState.user,
+                              ),
+                            ),
                           );
                         },
                       ),
@@ -262,8 +271,14 @@ class BatchDetailsScreen extends StatelessWidget {
                         description: 'Important updates and notices',
                         color: AppColors.secondaryAccent,
                         onTap: () {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('Announcements - Coming Soon')),
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => AnnouncementsScreen(
+                                batchId: batchId,
+                                currentUser: authState.user,
+                              ),
+                            ),
                           );
                         },
                       ),

@@ -10,7 +10,7 @@ import '../../domains/repositories/test_repository.dart';
 import '../bloc/test_bloc.dart';
 import '../widgets/test_submission_card.dart';
 
-class TestSubmissionsScreen extends StatelessWidget {
+class TestSubmissionsScreen extends StatefulWidget {
   final String testId;
 
   const TestSubmissionsScreen({
@@ -19,75 +19,84 @@ class TestSubmissionsScreen extends StatelessWidget {
   });
 
   @override
+  State<TestSubmissionsScreen> createState() => _TestSubmissionsScreenState();
+}
+
+class _TestSubmissionsScreenState extends State<TestSubmissionsScreen> {
+
+  @override
+  void initState() {
+    context.read<TestBloc>()
+      ..add(LoadAllSubmissions(widget.testId))
+      ..add(LoadTestDetails(widget.testId));
+    super.initState();
+  }
+  @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (context) => TestBloc(TestRepository())
-        ..add(LoadAllSubmissions(testId))
-        ..add(LoadTestDetails(testId)),
-      child: Scaffold(
+    return Scaffold(
+      backgroundColor: AppColors.base1,
+      appBar: AppBar(
         backgroundColor: AppColors.base1,
-        appBar: AppBar(
-          backgroundColor: AppColors.base1,
-          elevation: 0,
-          leading: IconButton(
-            icon: const Icon(Icons.arrow_back, color: AppColors.text1),
-            onPressed: () => Navigator.pop(context),
-          ),
-          title: Text(
-            'Test Submissions',
-            style: AppTextStyles.h2Bold.text1,
-          ),
+        elevation: 0,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back, color: AppColors.text1),
+          onPressed: () => Navigator.pop(context),
         ),
-        body: BlocConsumer<TestBloc, TestState>(
-          listener: (context, state) {
-            if (state is TestError) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(state.message),
-                  backgroundColor: AppColors.negative,
-                ),
-              );
-            }
-          },
-          builder: (context, state) {
-            if (state is TestLoading) {
-              return const Center(
-                child: CircularProgressIndicator(
-                  color: AppColors.primaryAccent,
-                ),
-              );
-            }
+        title: Text(
+          'Test Submissions',
+          style: AppTextStyles.h2Bold.text1,
+        ),
+      ),
+      body: BlocConsumer<TestBloc, TestState>(
+        buildWhen: (prev, curr) => curr is TestSubmissionLoadError || curr is TestSubmissionsLoading || curr is AllSubmissionsLoaded,
+        listener: (context, state) {
+          if (state is TestSubmissionLoadError) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(state.message),
+                backgroundColor: AppColors.negative,
+              ),
+            );
+          }
+        },
+        builder: (context, state) {
+          if (state is TestSubmissionsLoading) {
+            return const Center(
+              child: CircularProgressIndicator(
+                color: AppColors.primaryAccent,
+              ),
+            );
+          }
 
-            if (state is AllSubmissionsLoaded) {
-              return Column(
-                children: [
-                  _buildStatisticsHeader(context),
-                  Expanded(
-                    child: state.submissions.isEmpty
-                        ? _buildEmptyState()
-                        : ListView.separated(
-                      padding: AppSpacing.paddingLG,
-                      itemCount: state.submissions.length,
-                      separatorBuilder: (context, index) =>
-                      AppSpacing.verticalSpaceMD,
-                      itemBuilder: (context, index) {
-                        final submission = state.submissions[index];
-                        return TestSubmissionCard(
-                          submission: submission,
-                          onTap: () {
-                            _showSubmissionDetails(context, submission);
-                          },
-                        );
-                      },
-                    ),
+          if (state is AllSubmissionsLoaded) {
+            return Column(
+              children: [
+                _buildStatisticsHeader(context),
+                Expanded(
+                  child: state.submissions.isEmpty
+                      ? _buildEmptyState()
+                      : ListView.separated(
+                    padding: AppSpacing.paddingLG,
+                    itemCount: state.submissions.length,
+                    separatorBuilder: (context, index) =>
+                    AppSpacing.verticalSpaceMD,
+                    itemBuilder: (context, index) {
+                      final submission = state.submissions[index];
+                      return TestSubmissionCard(
+                        submission: submission,
+                        onTap: () {
+                          _showSubmissionDetails(context, submission);
+                        },
+                      );
+                    },
                   ),
-                ],
-              );
-            }
+                ),
+              ],
+            );
+          }
 
-            return const SizedBox.shrink();
-          },
-        ),
+          return const SizedBox.shrink();
+        },
       ),
     );
   }
@@ -210,7 +219,7 @@ class TestSubmissionsScreen extends StatelessWidget {
         value: BlocProvider.of<TestBloc>(context),
         child: _SubmissionDetailsSheet(
           submission: submission,
-          testId: testId,
+          testId: widget.testId,
         ),
       ),
     );

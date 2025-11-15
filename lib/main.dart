@@ -1,5 +1,10 @@
 
+import 'package:eduspace/features/announcement/domains/repositories/announcement_repository.dart';
+import 'package:eduspace/features/announcement/presentations/bloc/announcement_bloc.dart';
+import 'package:eduspace/features/attendance/domains/repositories/attendance_repository.dart';
+import 'package:eduspace/features/attendance/presentations/bloc/attendance_bloc.dart';
 import 'package:eduspace/features/home/presentation/screens/home_screen.dart';
+import 'package:eduspace/features/materials/presentation/bloc/material_bloc.dart';
 import 'package:eduspace/features/tests/domains/repositories/test_repository.dart';
 import 'package:eduspace/features/tests/presentations/bloc/test_bloc.dart';
 import 'package:flutter/material.dart';
@@ -15,6 +20,7 @@ import 'features/auth/presentation/screens/login_screen.dart';
 import 'features/auth/presentation/screens/role_selection_screen.dart';
 import 'features/homework/domain/repositories/homework_repository.dart';
 import 'features/homework/presentation/bloc/homework_bloc.dart';
+import 'features/materials/domain/repositories/material_repository.dart';
 import 'firebase_options.dart';
 import 'keys.dart';
 
@@ -71,11 +77,20 @@ class MyApp extends StatelessWidget {
         BlocProvider(
           create: (context) => TestBloc(TestRepository()),
         ),
+        BlocProvider(
+          create: (context) => MaterialBloc(materialRepository: MaterialRepository()),
+        ),
+        BlocProvider(
+          create: (context) => AttendanceBloc(AttendanceRepository()),
+        ),
+        BlocProvider(
+          create: (context) => AnnouncementBloc(AnnouncementRepository()),
+        ),
       ],
       child: MaterialApp(
-        title: 'CoachSync',
+        title: 'EduSpace Classroom',
         debugShowCheckedModeBanner: false,
-        theme: AppTheme.darkTheme, // Using dark theme
+        theme: AppTheme.darkTheme,
         home: const AuthenticationWrapper(),
       ),
     );

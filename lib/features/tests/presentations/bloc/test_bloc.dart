@@ -131,7 +131,6 @@ class TestBloc extends Bloc<TestEvent, TestState> {
     }
   }
 
-
   // Update submission
   Future<void> _onUpdateSubmission(
       UpdateSubmission event,

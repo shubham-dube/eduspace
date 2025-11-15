@@ -7,6 +7,8 @@ class TestInitial extends TestState {}
 
 // Loading states
 class TestLoading extends TestState {}
+class TestSubmissionsLoading extends TestState {}
+class TestDetailsLoading extends TestState {}
 class TestCreating extends TestState {}
 class TestSubmitting extends TestState {}
 class SubmissionUpdating extends TestState {}
@@ -56,4 +58,24 @@ class TestDeleted extends TestState {}
 class TestError extends TestState {
   final String message;
   TestError(this.message);
+}
+
+class TestSubmissionLoadError extends TestState {
+  final String message;
+  TestSubmissionLoadError(this.message);
+}
+
+class TestDetailsLoadError extends TestState {
+  final String message;
+  TestDetailsLoadError(this.message);
+}
+
+class TestCreationError extends TestState {
+  final String message;
+  TestCreationError(this.message);
+}
+
+class TestSubmitError extends TestState {
+  final String message;
+  TestSubmitError(this.message);
 }

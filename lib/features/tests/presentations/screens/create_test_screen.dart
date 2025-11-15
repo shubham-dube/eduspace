@@ -145,116 +145,114 @@ class _CreateTestScreenState extends State<CreateTestScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (context) => TestBloc(TestRepository()),
-      child: Scaffold(
+    return Scaffold(
+      backgroundColor: AppColors.base1,
+      appBar: AppBar(
         backgroundColor: AppColors.base1,
-        appBar: AppBar(
-          backgroundColor: AppColors.base1,
-          elevation: 0,
-          leading: IconButton(
-            icon: const Icon(Icons.arrow_back, color: AppColors.text1),
-            onPressed: () => Navigator.pop(context),
-          ),
-          title: Text(
-            'Create Test',
-            style: AppTextStyles.h2Bold.text1,
-          ),
+        elevation: 0,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back, color: AppColors.text1),
+          onPressed: () => Navigator.pop(context),
         ),
-        body: BlocConsumer<TestBloc, TestState>(
-          listener: (context, state) {
-            if (state is TestCreated) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('Test created successfully'),
-                  backgroundColor: AppColors.positive,
-                ),
-              );
-              Navigator.pop(context);
-            }
-            if (state is TestError) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(state.message),
-                  backgroundColor: AppColors.negative,
-                ),
-              );
-            }
-          },
-          builder: (context, state) {
-            final isCreating = state is TestCreating;
-
-            return SingleChildScrollView(
-              padding: AppSpacing.paddingLG,
-              child: Form(
-                key: _formKey,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _buildTextField(
-                      controller: _titleController,
-                      label: 'Title',
-                      hint: 'Enter test title',
-                      validator: (value) {
-                        if (value == null || value.trim().isEmpty) {
-                          return 'Please enter a title';
-                        }
-                        return null;
-                      },
-                    ),
-                    AppSpacing.verticalSpaceLG,
-                    _buildTypeSelector(),
-                    AppSpacing.verticalSpaceLG,
-                    _buildTextField(
-                      controller: _descriptionController,
-                      label: 'Description',
-                      hint: 'Enter test description',
-                      maxLines: 3,
-                      validator: (value) {
-                        if (value == null || value.trim().isEmpty) {
-                          return 'Please enter a description';
-                        }
-                        return null;
-                      },
-                    ),
-                    AppSpacing.verticalSpaceLG,
-                    Row(
-                      children: [
-                        Expanded(
-                          child: _buildTextField(
-                            controller: _totalMarksController,
-                            label: 'Total Marks',
-                            hint: '100',
-                            keyboardType: TextInputType.number,
-                          ),
-                        ),
-                        AppSpacing.horizontalSpaceMD,
-                        Expanded(
-                          child: _buildTextField(
-                            controller: _durationController,
-                            label: 'Duration (min)',
-                            hint: '60',
-                            keyboardType: TextInputType.number,
-                          ),
-                        ),
-                      ],
-                    ),
-                    AppSpacing.verticalSpaceLG,
-                    _buildDatePicker(),
-                    AppSpacing.verticalSpaceLG,
-                    _buildFilePickerButton(),
-                    if (_selectedFile != null) ...[
-                      AppSpacing.verticalSpaceMD,
-                      _buildSelectedFile(),
-                    ],
-                    AppSpacing.verticalSpaceXXL,
-                    _buildCreateButton(isCreating),
-                  ],
-                ),
+        title: Text(
+          'Create Test',
+          style: AppTextStyles.h2Bold.text1,
+        ),
+      ),
+      body: BlocConsumer<TestBloc, TestState>(
+        buildWhen: (prev, curr) => curr is TestCreated || curr is TestCreating || curr is TestCreationError,
+        listener: (context, state) {
+          if (state is TestCreated) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content: Text('Test created successfully'),
+                backgroundColor: AppColors.positive,
               ),
             );
-          },
-        ),
+            Navigator.pop(context);
+          }
+          if (state is TestCreationError) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(state.message),
+                backgroundColor: AppColors.negative,
+              ),
+            );
+          }
+        },
+        builder: (context, state) {
+          final isCreating = state is TestCreating;
+
+          return SingleChildScrollView(
+            padding: AppSpacing.paddingLG,
+            child: Form(
+              key: _formKey,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _buildTextField(
+                    controller: _titleController,
+                    label: 'Title',
+                    hint: 'Enter test title',
+                    validator: (value) {
+                      if (value == null || value.trim().isEmpty) {
+                        return 'Please enter a title';
+                      }
+                      return null;
+                    },
+                  ),
+                  AppSpacing.verticalSpaceLG,
+                  _buildTypeSelector(),
+                  AppSpacing.verticalSpaceLG,
+                  _buildTextField(
+                    controller: _descriptionController,
+                    label: 'Description',
+                    hint: 'Enter test description',
+                    maxLines: 3,
+                    validator: (value) {
+                      if (value == null || value.trim().isEmpty) {
+                        return 'Please enter a description';
+                      }
+                      return null;
+                    },
+                  ),
+                  AppSpacing.verticalSpaceLG,
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _buildTextField(
+                          controller: _totalMarksController,
+                          label: 'Total Marks',
+                          hint: '100',
+                          keyboardType: TextInputType.number,
+                        ),
+                      ),
+                      AppSpacing.horizontalSpaceMD,
+                      Expanded(
+                        child: _buildTextField(
+                          controller: _durationController,
+                          label: 'Duration (min)',
+                          hint: '60',
+                          keyboardType: TextInputType.number,
+                        ),
+                      ),
+                    ],
+                  ),
+                  AppSpacing.verticalSpaceLG,
+                  _buildDatePicker(),
+                  AppSpacing.verticalSpaceLG,
+                  _buildFilePickerButton(),
+                  if (_selectedFile != null) ...[
+                    AppSpacing.verticalSpaceMD,
+                    _buildSelectedFile(),
+                  ],
+                  AppSpacing.verticalSpaceXXL,
+                  _buildCreateButton(isCreating),
+                ],
+              ),
+            ),
+          );
+        },
       ),
     );
   }
