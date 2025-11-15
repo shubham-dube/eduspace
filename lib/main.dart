@@ -1,5 +1,7 @@
 
 import 'package:eduspace/features/home/presentation/screens/home_screen.dart';
+import 'package:eduspace/features/tests/domains/repositories/test_repository.dart';
+import 'package:eduspace/features/tests/presentations/bloc/test_bloc.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -65,6 +67,9 @@ class MyApp extends StatelessWidget {
         ),
         BlocProvider(
           create: (context) => HomeworkBloc(HomeworkRepository()),
+        ),
+        BlocProvider(
+          create: (context) => TestBloc(TestRepository()),
         ),
       ],
       child: MaterialApp(

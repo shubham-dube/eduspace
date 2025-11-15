@@ -10,6 +10,7 @@ import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../home/domain/repositories/batch_repository.dart';
 import '../../../homework/presentation/screens/homework_screen.dart';
 import '../../../materials/presentation/screens/materials_screen.dart';
+import '../../../tests/presentations/screens/tests_screen.dart';
 import '../bloc/batch_form_bloc.dart';
 import '../widgets/batch_header.dart';
 import '../widgets/batch_members_section.dart';
@@ -227,8 +228,14 @@ class BatchDetailsScreen extends StatelessWidget {
                         description: 'Tests and assessments',
                         color: AppColors.primaryAccent,
                         onTap: () {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('Tests - Coming Soon')),
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => TestsScreen(
+                                batchId: batchId,
+                                currentUser: authState.user,
+                              ),
+                            ),
                           );
                         },
                       ),
