@@ -10,7 +10,7 @@ import '../../domain/repositories/homework_repository.dart';
 import '../bloc/homework_bloc.dart';
 import '../widgets/submission_card.dart';
 
-class SubmissionsScreen extends StatelessWidget {
+class SubmissionsScreen extends StatefulWidget {
   final String homeworkId;
 
   const SubmissionsScreen({
@@ -19,69 +19,77 @@ class SubmissionsScreen extends StatelessWidget {
   });
 
   @override
+  State<SubmissionsScreen> createState() => _SubmissionsScreenState();
+}
+
+class _SubmissionsScreenState extends State<SubmissionsScreen> {
+
+  @override
+  void initState() {
+    context.read<HomeworkBloc>().add(LoadAllSubmissions(widget.homeworkId));
+    super.initState();
+  }
+  @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (context) => HomeworkBloc(HomeworkRepository())
-        ..add(LoadAllSubmissions(homeworkId)),
-      child: Scaffold(
+    return Scaffold(
+      backgroundColor: AppColors.base1,
+      appBar: AppBar(
         backgroundColor: AppColors.base1,
-        appBar: AppBar(
-          backgroundColor: AppColors.base1,
-          elevation: 0,
-          leading: IconButton(
-            icon: const Icon(Icons.arrow_back, color: AppColors.text1),
-            onPressed: () => Navigator.pop(context),
-          ),
-          title: Text(
-            'Submissions',
-            style: AppTextStyles.h2Bold.text1,
-          ),
+        elevation: 0,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back, color: AppColors.text1),
+          onPressed: () => Navigator.pop(context),
         ),
-        body: BlocConsumer<HomeworkBloc, HomeworkState>(
-          listener: (context, state) {
-            if (state is HomeworkError) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(state.message),
-                  backgroundColor: AppColors.negative,
-                ),
-              );
-            }
-          },
-          builder: (context, state) {
-            if (state is HomeworkLoading) {
-              return const Center(
-                child: CircularProgressIndicator(
-                  color: AppColors.primaryAccent,
-                ),
-              );
-            }
-
-            if (state is AllSubmissionsLoaded) {
-              if (state.submissions.isEmpty) {
-                return _buildEmptyState();
-              }
-
-              return ListView.separated(
-                padding: AppSpacing.paddingLG,
-                itemCount: state.submissions.length,
-                separatorBuilder: (context, index) =>
-                AppSpacing.verticalSpaceMD,
-                itemBuilder: (context, index) {
-                  final submission = state.submissions[index];
-                  return SubmissionCard(
-                    submission: submission,
-                    onTap: () {
-                      _showSubmissionDetails(context, submission);
-                    },
-                  );
-                },
-              );
-            }
-
-            return const SizedBox.shrink();
-          },
+        title: Text(
+          'Submissions',
+          style: AppTextStyles.h2Bold.text1,
         ),
+      ),
+      body: BlocConsumer<HomeworkBloc, HomeworkState>(
+        buildWhen: (previous, current) => current is AllSubmissionLoadError || current is AllSubmissionsLoading || current is AllSubmissionsLoaded,
+        listener: (context, state) {
+          if (state is AllSubmissionLoadError) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(state.message),
+                backgroundColor: AppColors.negative,
+              ),
+            );
+          }
+        },
+        builder: (context, state) {
+          if (state is AllSubmissionsLoading) {
+            return const Center(
+              child: CircularProgressIndicator(
+                color: AppColors.primaryAccent,
+              ),
+            );
+          }
+
+          if (state is AllSubmissionsLoaded) {
+            if (state.submissions.isEmpty) {
+              return _buildEmptyState();
+            }
+
+            return ListView.separated(
+              padding: AppSpacing.paddingLG,
+              itemCount: state.submissions.length,
+              separatorBuilder: (context, index) =>
+              AppSpacing.verticalSpaceMD,
+              itemBuilder: (context, index) {
+                final submission = state.submissions[index];
+                return SubmissionCard(
+                  submission: submission,
+                  onTap: () {
+                    _showSubmissionDetails(context, submission);
+                  },
+                );
+              },
+            );
+          }
+
+          return const SizedBox.shrink();
+        },
       ),
     );
   }
@@ -123,7 +131,7 @@ class SubmissionsScreen extends StatelessWidget {
         value: BlocProvider.of<HomeworkBloc>(context),
         child: _SubmissionDetailsSheet(
           submission: submission,
-          homeworkId: homeworkId,
+          homeworkId: widget.homeworkId,
         ),
       ),
     );

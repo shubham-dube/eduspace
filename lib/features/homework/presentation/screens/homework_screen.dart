@@ -67,6 +67,7 @@ class _HomeworkScreenState extends State<HomeworkScreen> {
         ],
       ),
       body: BlocConsumer<HomeworkBloc, HomeworkState>(
+        buildWhen: (previous, current) => current is HomeworkError || current is HomeworkLoaded || current is HomeworkLoading,
         listener: (context, state) {
           if (state is HomeworkError) {
             ScaffoldMessenger.of(context).showSnackBar(

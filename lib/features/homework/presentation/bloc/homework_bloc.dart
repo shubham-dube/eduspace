@@ -46,12 +46,12 @@ class HomeworkBloc extends Bloc<HomeworkEvent, HomeworkState> {
       LoadHomeworkDetails event,
       Emitter<HomeworkState> emit,
       ) async {
-    emit(HomeworkLoading());
+    emit(HomeworkDetailsLoading());
     try {
       final homework = await _repository.getHomework(event.homeworkId);
       emit(HomeworkDetailsLoaded(homework: homework));
     } catch (e) {
-      emit(HomeworkError(e.toString()));
+      emit(HomeworkDetailsLoadError(e.toString()));
     }
   }
 
@@ -73,7 +73,7 @@ class HomeworkBloc extends Bloc<HomeworkEvent, HomeworkState> {
       );
       emit(HomeworkCreated());
     } catch (e) {
-      emit(HomeworkError(e.toString()));
+      emit(HomeworkCreationError(e.toString()));
     }
   }
 
@@ -92,7 +92,7 @@ class HomeworkBloc extends Bloc<HomeworkEvent, HomeworkState> {
       );
       emit(HomeworkSubmitted());
     } catch (e) {
-      emit(HomeworkError(e.toString()));
+      emit(HomeworkSubmitError(e.toString()));
     }
   }
 
@@ -108,7 +108,7 @@ class HomeworkBloc extends Bloc<HomeworkEvent, HomeworkState> {
       );
       emit(SubmissionLoaded(submission));
     } catch (e) {
-      emit(HomeworkError(e.toString()));
+      emit(SubmissionsLoadError(e.toString()));
     }
   }
 
@@ -123,7 +123,7 @@ class HomeworkBloc extends Bloc<HomeworkEvent, HomeworkState> {
         onData: (submissions) => AllSubmissionsLoaded(submissions),
       );
     } catch (e) {
-      emit(HomeworkError(e.toString()));
+      emit(AllSubmissionLoadError(e.toString()));
     }
   }
 
@@ -143,7 +143,7 @@ class HomeworkBloc extends Bloc<HomeworkEvent, HomeworkState> {
       );
       emit(SubmissionUpdated());
     } catch (e) {
-      emit(HomeworkError(e.toString()));
+      emit(HomeworkSubmitError(e.toString()));
     }
   }
 

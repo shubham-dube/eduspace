@@ -106,92 +106,90 @@ class _CreateHomeworkScreenState extends State<CreateHomeworkScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (context) => HomeworkBloc(HomeworkRepository()),
-      child: Scaffold(
+    return Scaffold(
+      backgroundColor: AppColors.base1,
+      appBar: AppBar(
         backgroundColor: AppColors.base1,
-        appBar: AppBar(
-          backgroundColor: AppColors.base1,
-          elevation: 0,
-          leading: IconButton(
-            icon: const Icon(Icons.arrow_back, color: AppColors.text1),
-            onPressed: () => Navigator.pop(context),
-          ),
-          title: Text(
-            'Create Homework',
-            style: AppTextStyles.h2Bold.text1,
-          ),
+        elevation: 0,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back, color: AppColors.text1),
+          onPressed: () => Navigator.pop(context),
         ),
-        body: BlocConsumer<HomeworkBloc, HomeworkState>(
-          listener: (context, state) {
-            if (state is HomeworkCreated) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('Homework created successfully'),
-                  backgroundColor: AppColors.positive,
-                ),
-              );
-              Navigator.pop(context);
-            }
-            if (state is HomeworkError) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(state.message),
-                  backgroundColor: AppColors.negative,
-                ),
-              );
-            }
-          },
-          builder: (context, state) {
-            final isCreating = state is HomeworkCreating;
-
-            return SingleChildScrollView(
-              padding: AppSpacing.paddingLG,
-              child: Form(
-                key: _formKey,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _buildTextField(
-                      controller: _titleController,
-                      label: 'Title',
-                      hint: 'Enter homework title',
-                      validator: (value) {
-                        if (value == null || value.trim().isEmpty) {
-                          return 'Please enter a title';
-                        }
-                        return null;
-                      },
-                    ),
-                    AppSpacing.verticalSpaceLG,
-                    _buildTextField(
-                      controller: _descriptionController,
-                      label: 'Description',
-                      hint: 'Enter homework description',
-                      maxLines: 5,
-                      validator: (value) {
-                        if (value == null || value.trim().isEmpty) {
-                          return 'Please enter a description';
-                        }
-                        return null;
-                      },
-                    ),
-                    AppSpacing.verticalSpaceLG,
-                    _buildDatePicker(),
-                    AppSpacing.verticalSpaceLG,
-                    _buildFilePickerButton(),
-                    if (_selectedFile != null) ...[
-                      AppSpacing.verticalSpaceMD,
-                      _buildSelectedFile(),
-                    ],
-                    AppSpacing.verticalSpaceXXL,
-                    _buildCreateButton(isCreating),
-                  ],
-                ),
+        title: Text(
+          'Create Homework',
+          style: AppTextStyles.h2Bold.text1,
+        ),
+      ),
+      body: BlocConsumer<HomeworkBloc, HomeworkState>(
+        buildWhen: (previous, current) => current is HomeworkCreating || current is HomeworkCreated || current is HomeworkCreationError,
+        listener: (context, state) {
+          if (state is HomeworkCreated) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content: Text('Homework created successfully'),
+                backgroundColor: AppColors.positive,
               ),
             );
-          },
-        ),
+            Navigator.pop(context);
+          }
+          if (state is HomeworkCreationError) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(state.message),
+                backgroundColor: AppColors.negative,
+              ),
+            );
+          }
+        },
+        builder: (context, state) {
+          final isCreating = state is HomeworkCreating;
+
+          return SingleChildScrollView(
+            padding: AppSpacing.paddingLG,
+            child: Form(
+              key: _formKey,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _buildTextField(
+                    controller: _titleController,
+                    label: 'Title',
+                    hint: 'Enter homework title',
+                    validator: (value) {
+                      if (value == null || value.trim().isEmpty) {
+                        return 'Please enter a title';
+                      }
+                      return null;
+                    },
+                  ),
+                  AppSpacing.verticalSpaceLG,
+                  _buildTextField(
+                    controller: _descriptionController,
+                    label: 'Description',
+                    hint: 'Enter homework description',
+                    maxLines: 5,
+                    validator: (value) {
+                      if (value == null || value.trim().isEmpty) {
+                        return 'Please enter a description';
+                      }
+                      return null;
+                    },
+                  ),
+                  AppSpacing.verticalSpaceLG,
+                  _buildDatePicker(),
+                  AppSpacing.verticalSpaceLG,
+                  _buildFilePickerButton(),
+                  if (_selectedFile != null) ...[
+                    AppSpacing.verticalSpaceMD,
+                    _buildSelectedFile(),
+                  ],
+                  AppSpacing.verticalSpaceXXL,
+                  _buildCreateButton(isCreating),
+                ],
+              ),
+            ),
+          );
+        },
       ),
     );
   }

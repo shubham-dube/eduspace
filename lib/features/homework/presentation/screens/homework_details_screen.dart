@@ -8,11 +8,10 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/theme/app_borders.dart';
 import '../../../auth/domain/models/app_user.dart';
-import '../../domain/repositories/homework_repository.dart';
 import '../bloc/homework_bloc.dart';
 import 'submit_homework_screen.dart';
 
-class HomeworkDetailsScreen extends StatelessWidget {
+class HomeworkDetailsScreen extends StatefulWidget {
   final String homeworkId;
   final AppUser currentUser;
 
@@ -23,124 +22,134 @@ class HomeworkDetailsScreen extends StatelessWidget {
   });
 
   @override
+  State<HomeworkDetailsScreen> createState() => _HomeworkDetailsScreenState();
+}
+
+class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
+
+  @override
+  void initState() {
+    context.read<HomeworkBloc>()
+      ..add(LoadHomeworkDetails(widget.homeworkId))
+      ..add(LoadSubmission(
+        homeworkId: widget.homeworkId,
+        studentId: widget.currentUser.uid,
+      ))
+      ..add(LoadAllSubmissions(widget.homeworkId));
+    super.initState();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (context) => HomeworkBloc(HomeworkRepository())
-        ..add(LoadHomeworkDetails(homeworkId))
-        ..add(LoadSubmission(
-          homeworkId: homeworkId,
-          studentId: currentUser.uid,
-        ))
-        ..add(LoadAllSubmissions(homeworkId)),
-      child: Scaffold(
+    return Scaffold(
+      backgroundColor: AppColors.base1,
+      appBar: AppBar(
         backgroundColor: AppColors.base1,
-        appBar: AppBar(
-          backgroundColor: AppColors.base1,
-          elevation: 0,
-          leading: IconButton(
-            icon: const Icon(Icons.arrow_back, color: AppColors.text1),
-            onPressed: () => Navigator.pop(context),
-          ),
-          title: Text(
-            'Homework Details',
-            style: AppTextStyles.h2Bold.text1,
-          ),
-          actions: [
-            if (currentUser.isTeacher)
-              IconButton(
-                icon: const Icon(Icons.people, color: AppColors.primaryAccent),
-                onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => SubmissionsScreen(
-                        homeworkId: homeworkId,
-                      ),
+        elevation: 0,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back, color: AppColors.text1),
+          onPressed: () => Navigator.pop(context),
+        ),
+        title: Text(
+          'Homework Details',
+          style: AppTextStyles.h2Bold.text1,
+        ),
+        actions: [
+          if (widget.currentUser.isTeacher)
+            IconButton(
+              icon: const Icon(Icons.people, color: AppColors.primaryAccent),
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => SubmissionsScreen(
+                      homeworkId: widget.homeworkId,
                     ),
-                  );
-                },
+                  ),
+                );
+              },
+            ),
+        ],
+      ),
+      body: BlocConsumer<HomeworkBloc, HomeworkState>(
+        buildWhen: (previous, current) => current is HomeworkDetailsLoadError || current is HomeworkDetailsLoading || current is HomeworkDetailsLoaded,
+        listener: (context, state) {
+          if (state is HomeworkDetailsLoadError) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(state.message),
+                backgroundColor: AppColors.negative,
               ),
-          ],
-        ),
-        body: BlocConsumer<HomeworkBloc, HomeworkState>(
-          listener: (context, state) {
-            if (state is HomeworkError) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(state.message),
-                  backgroundColor: AppColors.negative,
-                ),
-              );
-            }
-          },
-          builder: (context, state) {
-            if (state is HomeworkLoading) {
-              return const Center(
-                child: CircularProgressIndicator(
-                  color: AppColors.primaryAccent,
-                ),
-              );
-            }
+            );
+          }
+        },
+        builder: (context, state) {
+          if (state is HomeworkDetailsLoading) {
+            return const Center(
+              child: CircularProgressIndicator(
+                color: AppColors.primaryAccent,
+              ),
+            );
+          }
 
-            if (state is HomeworkDetailsLoaded) {
-              final homework = state.homework;
-              final hasSubmitted = state.userSubmission != null;
+          if (state is HomeworkDetailsLoaded) {
+            final homework = state.homework;
+            final hasSubmitted = state.userSubmission != null;
 
-              return SingleChildScrollView(
-                padding: AppSpacing.paddingLG,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _buildStatusBadge(homework),
+            return SingleChildScrollView(
+              padding: AppSpacing.paddingLG,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _buildStatusBadge(homework),
+                  AppSpacing.verticalSpaceLG,
+                  Text(
+                    homework.title,
+                    style: AppTextStyles.h2Bold.text1,
+                  ),
+                  AppSpacing.verticalSpaceSM,
+                  _buildInfoRow(
+                    Icons.person,
+                    'Created by ${homework.creatorName}',
+                  ),
+                  AppSpacing.verticalSpaceXS,
+                  _buildInfoRow(
+                    Icons.calendar_today,
+                    'Due: ${DateFormat('MMM dd, yyyy').format(homework.dueDate)}',
+                  ),
+                  AppSpacing.verticalSpaceLG,
+                  _buildSectionTitle('Description'),
+                  AppSpacing.verticalSpaceSM,
+                  Text(
+                    homework.description,
+                    style: AppTextStyles.b1Regular.text2,
+                  ),
+                  if (homework.fileUrl != null) ...[
                     AppSpacing.verticalSpaceLG,
-                    Text(
-                      homework.title,
-                      style: AppTextStyles.h2Bold.text1,
-                    ),
+                    _buildSectionTitle('Attachment'),
                     AppSpacing.verticalSpaceSM,
-                    _buildInfoRow(
-                      Icons.person,
-                      'Created by ${homework.creatorName}',
-                    ),
-                    AppSpacing.verticalSpaceXS,
-                    _buildInfoRow(
-                      Icons.calendar_today,
-                      'Due: ${DateFormat('MMM dd, yyyy').format(homework.dueDate)}',
-                    ),
-                    AppSpacing.verticalSpaceLG,
-                    _buildSectionTitle('Description'),
-                    AppSpacing.verticalSpaceSM,
-                    Text(
-                      homework.description,
-                      style: AppTextStyles.b1Regular.text2,
-                    ),
-                    if (homework.fileUrl != null) ...[
-                      AppSpacing.verticalSpaceLG,
-                      _buildSectionTitle('Attachment'),
-                      AppSpacing.verticalSpaceSM,
-                      _buildAttachment(homework.fileName!, homework.fileUrl!),
-                    ],
-                    AppSpacing.verticalSpaceXXL,
-                    if (currentUser.isStudent) ...[
-                      if (hasSubmitted)
-                        _buildSubmittedStatus(state.userSubmission!)
-                      else
-                        _buildSubmitButton(context, homework),
-                    ],
-                    if (currentUser.isTeacher) ...[
-                      _buildSubmissionsButton(
-                        context,
-                        state.allSubmissions.length,
-                      ),
-                    ],
+                    _buildAttachment(homework.fileName!, homework.fileUrl!),
                   ],
-                ),
-              );
-            }
+                  AppSpacing.verticalSpaceXXL,
+                  if (widget.currentUser.isStudent) ...[
+                    if (hasSubmitted)
+                      _buildSubmittedStatus(state.userSubmission!)
+                    else
+                      _buildSubmitButton(context, homework),
+                  ],
+                  if (widget.currentUser.isTeacher) ...[
+                    _buildSubmissionsButton(
+                      context,
+                      state.allSubmissions.length,
+                    ),
+                  ],
+                ],
+              ),
+            );
+          }
 
-            return const SizedBox.shrink();
-          },
-        ),
+          return const SizedBox.shrink();
+        },
       ),
     );
   }
@@ -308,8 +317,8 @@ class HomeworkDetailsScreen extends StatelessWidget {
             context,
             MaterialPageRoute(
               builder: (context) => SubmitHomeworkScreen(
-                homeworkId: homeworkId,
-                currentUser: currentUser,
+                homeworkId: widget.homeworkId,
+                currentUser: widget.currentUser,
               ),
             ),
           );
@@ -341,7 +350,7 @@ class HomeworkDetailsScreen extends StatelessWidget {
             context,
             MaterialPageRoute(
               builder: (context) => SubmissionsScreen(
-                homeworkId: homeworkId,
+                homeworkId: widget.homeworkId,
               ),
             ),
           );

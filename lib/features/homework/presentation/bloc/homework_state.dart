@@ -7,6 +7,8 @@ class HomeworkInitial extends HomeworkState {}
 
 // Loading states
 class HomeworkLoading extends HomeworkState {}
+class HomeworkDetailsLoading extends HomeworkState {}
+class AllSubmissionsLoading extends HomeworkState {}
 class HomeworkCreating extends HomeworkState {}
 class HomeworkSubmitting extends HomeworkState {}
 class SubmissionUpdating extends HomeworkState {}
@@ -50,4 +52,29 @@ class HomeworkDeleted extends HomeworkState {}
 class HomeworkError extends HomeworkState {
   final String message;
   HomeworkError(this.message);
+}
+
+class HomeworkSubmitError extends HomeworkState {
+  final String message;
+  HomeworkSubmitError(this.message);
+}
+
+class HomeworkCreationError extends HomeworkState {
+  final String message;
+  HomeworkCreationError(this.message);
+}
+
+class SubmissionsLoadError extends HomeworkState {
+  final String message;
+  SubmissionsLoadError(this.message);
+}
+
+class HomeworkDetailsLoadError extends HomeworkState {
+  final String message;
+  HomeworkDetailsLoadError(this.message);
+}
+
+class AllSubmissionLoadError extends HomeworkState {
+  final String message;
+  AllSubmissionLoadError(this.message);
 }
