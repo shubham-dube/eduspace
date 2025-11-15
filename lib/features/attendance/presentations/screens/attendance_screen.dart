@@ -58,8 +58,9 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
         ),
       ),
       body: BlocConsumer<AttendanceBloc, AttendanceState>(
+        buildWhen: (prev, curr) => curr is AttendanceSessionsLoadError || curr is SessionsLoading || curr is AttendanceSessionsLoaded ,
         listener: (context, state) {
-          if (state is AttendanceError) {
+          if (state is AttendanceSessionsLoadError) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
                 content: Text(state.message),

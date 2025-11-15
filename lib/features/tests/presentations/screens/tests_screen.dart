@@ -65,6 +65,7 @@ class _TestsScreenState extends State<TestsScreen> {
         ],
       ),
       body: BlocConsumer<TestBloc, TestState>(
+        buildWhen: (prev, curr) => curr is TestError || curr is TestLoading || curr is TestsLoaded,
         listener: (context, state) {
           if (state is TestError) {
             ScaffoldMessenger.of(context).showSnackBar(

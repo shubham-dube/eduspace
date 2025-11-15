@@ -54,6 +54,7 @@ class _AnnouncementsScreenState extends State<AnnouncementsScreen> {
       )
           : null,
       body: BlocBuilder<AnnouncementBloc, AnnouncementState>(
+        buildWhen: (prev, curr) => curr is AnnouncementLoading || curr is AnnouncementError || curr is AnnouncementsLoaded ,
         builder: (context, state) {
           if (state is AnnouncementLoading) {
             return const Center(child: CircularProgressIndicator());

@@ -51,12 +51,13 @@ class _AttendanceStatsScreenState extends State<AttendanceStatsScreen> {
         ),
       ),
       body: BlocBuilder<AttendanceBloc, AttendanceState>(
+        buildWhen: (prev, curr) => curr is AttendanceStatsLoadError || curr is  AttendanceStatsLoading || curr is AllStudentsStatsLoaded,
         builder: (context, state) {
-          if (state is AttendanceLoading) {
+          if (state is AttendanceStatsLoading) {
             return const Center(child: CircularProgressIndicator());
           }
 
-          if (state is AttendanceError) {
+          if (state is AttendanceStatsLoadError) {
             return Center(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,

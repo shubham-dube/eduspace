@@ -4,6 +4,7 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/theme/app_borders.dart';
 import '../../../auth/domain/models/app_user.dart';
+import '../../../profile/presentation/screens/profile_screen.dart';
 
 class HomeAppBar extends StatelessWidget {
   final AppUser user;
@@ -28,51 +29,57 @@ class HomeAppBar extends StatelessWidget {
       ),
       child: Row(
         children: [
-          // User Avatar
-          Container(
-            width: 48,
-            height: 48,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              border: Border.all(
-                color: AppColors.border2,
-                width: 2,
+          // User Avatar (Tappable)
+          GestureDetector(
+            onTap: () => _navigateToProfile(context),
+            child: Container(
+              width: 48,
+              height: 48,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: AppColors.border2,
+                  width: 2,
+                ),
+                image: user.photoUrl != null
+                    ? DecorationImage(
+                  image: NetworkImage(user.photoUrl!),
+                  fit: BoxFit.cover,
+                )
+                    : null,
               ),
-              image: user.photoUrl != null
-                  ? DecorationImage(
-                image: NetworkImage(user.photoUrl!),
-                fit: BoxFit.cover,
+              child: user.photoUrl == null
+                  ? Icon(
+                Icons.person,
+                color: AppColors.text3,
+                size: 24,
               )
                   : null,
             ),
-            child: user.photoUrl == null
-                ? Icon(
-              Icons.person,
-              color: AppColors.text3,
-              size: 24,
-            )
-                : null,
           ),
 
           AppSpacing.horizontalSpaceMD,
 
-          // User Info
+          // User Info (Tappable)
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  'Welcome back,',
-                  style: AppTextStyles.s1Regular.text3,
-                ),
-                Text(
-                  user.name.split(' ').first, // First name only
-                  style: AppTextStyles.h3Bold,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ],
+            child: GestureDetector(
+              onTap: () => _navigateToProfile(context),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    'Welcome back,',
+                    style: AppTextStyles.s1Regular.text3,
+                  ),
+                  Text(
+                    user.name.split(' ').first, // First name only
+                    style: AppTextStyles.h3Bold,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
+              ),
             ),
           ),
 
@@ -101,6 +108,15 @@ class HomeAppBar extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  void _navigateToProfile(BuildContext context) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => ProfileScreen(currentUser: user),
       ),
     );
   }

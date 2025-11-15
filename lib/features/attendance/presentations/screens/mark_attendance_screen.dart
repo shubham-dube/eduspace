@@ -138,6 +138,8 @@ class _MarkAttendanceScreenState extends State<MarkAttendanceScreen> {
         ],
       ),
       body: BlocConsumer<AttendanceBloc, AttendanceState>(
+        buildWhen: (prev, current)=> current is AttendanceByDateLoaded || current is AttendanceMarked ||
+        current is AttendanceMarkError || current is AttendanceMarking ,
         listener: (context, state) {
           if (state is AttendanceByDateLoaded) {
             setState(() {
@@ -164,7 +166,7 @@ class _MarkAttendanceScreenState extends State<MarkAttendanceScreen> {
             );
             Navigator.pop(context);
           }
-          if (state is AttendanceError) {
+          if (state is AttendanceMarkError) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
                 content: Text(state.message),

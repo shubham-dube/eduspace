@@ -18,7 +18,7 @@ import '../widgets/batch_header.dart';
 import '../widgets/batch_members_section.dart';
 import '../widgets/batch_module_card.dart';
 
-class BatchDetailsScreen extends StatelessWidget {
+class BatchDetailsScreen extends StatefulWidget {
   final String batchId;
 
   const BatchDetailsScreen({
@@ -27,274 +27,280 @@ class BatchDetailsScreen extends StatelessWidget {
   });
 
   @override
+  State<BatchDetailsScreen> createState() => _BatchDetailsScreenState();
+}
+
+class _BatchDetailsScreenState extends State<BatchDetailsScreen> {
+
+  @override
+  void initState() {
+    context.read<BatchFormBloc>().add(LoadBatchDetails(widget.batchId));
+    super.initState();
+  }
+  @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (context) => BatchFormBloc(
-        batchRepository: BatchRepository(),
-      )..add(LoadBatchDetails(batchId)),
-      child: BlocConsumer<BatchFormBloc, BatchFormState>(
-        listener: (context, state) {
-          if (state is BatchLeftSuccess) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(
-                  'Left batch successfully',
-                  style: AppTextStyles.b2Regular,
-                ),
-                backgroundColor: AppColors.positive,
+    return BlocConsumer<BatchFormBloc, BatchFormState>(
+      listener: (context, state) {
+        if (state is BatchLeftSuccess) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                'Left batch successfully',
+                style: AppTextStyles.b2Regular,
               ),
-            );
-            Navigator.pop(context, true);
-          } else if (state is BatchDeletedSuccess) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(
-                  'Batch deleted successfully',
-                  style: AppTextStyles.b2Regular,
-                ),
-                backgroundColor: AppColors.positive,
+              backgroundColor: AppColors.positive,
+            ),
+          );
+          Navigator.pop(context, true);
+        } else if (state is BatchDeletedSuccess) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                'Batch deleted successfully',
+                style: AppTextStyles.b2Regular,
               ),
-            );
-            Navigator.pop(context, true);
-          } else if (state is BatchFormError) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(state.message),
-                backgroundColor: AppColors.negative,
+              backgroundColor: AppColors.positive,
+            ),
+          );
+          Navigator.pop(context, true);
+        } else if (state is BatchFormError) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(state.message),
+              backgroundColor: AppColors.negative,
+            ),
+          );
+        }
+      },
+      builder: (context, batchState) {
+        if (batchState is BatchFormLoading) {
+          return Scaffold(
+            backgroundColor: AppColors.base1,
+            appBar: AppBar(
+              backgroundColor: AppColors.base1,
+              elevation: 0,
+            ),
+            body: const Center(child: CircularProgressIndicator()),
+          );
+        }
+
+        if (batchState is BatchFormError) {
+          return Scaffold(
+            backgroundColor: AppColors.base1,
+            appBar: AppBar(
+              backgroundColor: AppColors.base1,
+              elevation: 0,
+            ),
+            body: Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(Icons.error_outline, size: 48, color: AppColors.negative),
+                  AppSpacing.verticalSpaceMD,
+                  Text(batchState.message, style: AppTextStyles.b1Regular.text3),
+                ],
               ),
-            );
-          }
-        },
-        builder: (context, batchState) {
-          if (batchState is BatchFormLoading) {
+            ),
+          );
+        }
+
+        if (batchState is! BatchDetailsLoaded) {
+          return const Scaffold(
+            body: Center(child: CircularProgressIndicator()),
+          );
+        }
+
+        final batch = batchState.batch;
+
+        return BlocBuilder<AuthBloc, AuthState>(
+          builder: (context, authState) {
+            if (authState is! Authenticated) {
+              return const Scaffold(
+                body: Center(child: CircularProgressIndicator()),
+              );
+            }
+
+            final currentUserId = authState.user.uid;
+            final isCreator = batch.createdBy == currentUserId;
+            final isTeacher = batch.teachers.contains(currentUserId);
+            final isStudent = batch.students.contains(currentUserId);
+
             return Scaffold(
               backgroundColor: AppColors.base1,
               appBar: AppBar(
                 backgroundColor: AppColors.base1,
                 elevation: 0,
-              ),
-              body: const Center(child: CircularProgressIndicator()),
-            );
-          }
-
-          if (batchState is BatchFormError) {
-            return Scaffold(
-              backgroundColor: AppColors.base1,
-              appBar: AppBar(
-                backgroundColor: AppColors.base1,
-                elevation: 0,
-              ),
-              body: Center(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(Icons.error_outline, size: 48, color: AppColors.negative),
-                    AppSpacing.verticalSpaceMD,
-                    Text(batchState.message, style: AppTextStyles.b1Regular.text3),
-                  ],
+                leading: IconButton(
+                  icon: Icon(Icons.arrow_back, color: AppColors.text1),
+                  onPressed: () => Navigator.pop(context),
                 ),
-              ),
-            );
-          }
-
-          if (batchState is! BatchDetailsLoaded) {
-            return const Scaffold(
-              body: Center(child: CircularProgressIndicator()),
-            );
-          }
-
-          final batch = batchState.batch;
-
-          return BlocBuilder<AuthBloc, AuthState>(
-            builder: (context, authState) {
-              if (authState is! Authenticated) {
-                return const Scaffold(
-                  body: Center(child: CircularProgressIndicator()),
-                );
-              }
-
-              final currentUserId = authState.user.uid;
-              final isCreator = batch.createdBy == currentUserId;
-              final isTeacher = batch.teachers.contains(currentUserId);
-              final isStudent = batch.students.contains(currentUserId);
-
-              return Scaffold(
-                backgroundColor: AppColors.base1,
-                appBar: AppBar(
-                  backgroundColor: AppColors.base1,
-                  elevation: 0,
-                  leading: IconButton(
-                    icon: Icon(Icons.arrow_back, color: AppColors.text1),
-                    onPressed: () => Navigator.pop(context),
-                  ),
-                  title: Text('Batch Details', style: AppTextStyles.h3Bold),
-                  actions: [
-                    PopupMenuButton<String>(
-                      icon: Icon(Icons.more_vert, color: AppColors.text1),
-                      color: AppColors.base2,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: AppBorders.borderRadiusSM,
-                        side: BorderSide(color: AppColors.border1),
-                      ),
-                      onSelected: (value) {
-                        if (value == 'leave') {
-                          _showLeaveDialog(context, currentUserId);
-                        } else if (value == 'delete') {
-                          _showDeleteDialog(context, currentUserId);
-                        }
-                      },
-                      itemBuilder: (context) => [
-                        if (isStudent && !isCreator)
-                          PopupMenuItem(
-                            value: 'leave',
-                            child: Row(
-                              children: [
-                                Icon(Icons.exit_to_app, color: AppColors.negative, size: 20),
-                                AppSpacing.horizontalSpaceSM,
-                                Text('Leave Batch', style: AppTextStyles.b2Regular),
-                              ],
-                            ),
-                          ),
-                        if (isCreator)
-                          PopupMenuItem(
-                            value: 'delete',
-                            child: Row(
-                              children: [
-                                Icon(Icons.delete, color: AppColors.negative, size: 20),
-                                AppSpacing.horizontalSpaceSM,
-                                Text('Delete Batch', style: AppTextStyles.b2Regular),
-                              ],
-                            ),
-                          ),
-                      ],
+                title: Text('Batch Details', style: AppTextStyles.h3Bold),
+                actions: [
+                  PopupMenuButton<String>(
+                    icon: Icon(Icons.more_vert, color: AppColors.text1),
+                    color: AppColors.base2,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: AppBorders.borderRadiusSM,
+                      side: BorderSide(color: AppColors.border1),
                     ),
-                  ],
-                ),
-                body: SingleChildScrollView(
-                  padding: AppSpacing.paddingLG,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // Batch Header
-                      BatchHeader(
-                        batch: batch,
-                        isCreator: isCreator,
-                      ),
-
-                      AppSpacing.verticalSpaceXL,
-
-                      // Modules Section
-                      Text('Modules', style: AppTextStyles.h3Bold),
-                      AppSpacing.verticalSpaceMD,
-
-                      BatchModuleCard(
-                        icon: Icons.folder_outlined,
-                        title: 'Materials',
-                        description: 'Study materials and resources',
-                        color: AppColors.primaryAccent,
-                        onTap: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => MaterialsScreen(batch: batch),
-                            ),
-                          );
-                        },
-                      ),
-
-                      AppSpacing.verticalSpaceMD,
-
-                      BatchModuleCard(
-                        icon: Icons.assignment_outlined,
-                        title: 'Homework',
-                        description: 'Assignments and submissions',
-                        color: AppColors.secondaryAccent,
-                        onTap: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => HomeworkScreen(
-                                batchId: batchId,
-                                currentUser: authState.user,
-                              ),
-                            ),
-                          );
-                        },
-                      ),
-
-                      AppSpacing.verticalSpaceMD,
-
-                      BatchModuleCard(
-                        icon: Icons.quiz_outlined,
-                        title: 'Tests',
-                        description: 'Tests and assessments',
-                        color: AppColors.primaryAccent,
-                        onTap: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => TestsScreen(
-                                batchId: batchId,
-                                currentUser: authState.user,
-                              ),
-                            ),
-                          );
-                        },
-                      ),
-
-                      AppSpacing.verticalSpaceMD,
-
-                      BatchModuleCard(
-                        icon: Icons.checklist_outlined,
-                        title: 'Attendance',
-                        description: 'Track attendance records',
-                        color: AppColors.positive,
-                        onTap: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => AttendanceScreen(
-                                batchId: batchId,
-                                batch: batch,
-                                currentUser: authState.user,
-                              ),
-                            ),
-                          );
-                        },
-                      ),
-
-                      AppSpacing.verticalSpaceMD,
-
-                      BatchModuleCard(
-                        icon: Icons.announcement_outlined,
-                        title: 'Announcements',
-                        description: 'Important updates and notices',
-                        color: AppColors.secondaryAccent,
-                        onTap: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => AnnouncementsScreen(
-                                batchId: batchId,
-                                currentUser: authState.user,
-                              ),
-                            ),
-                          );
-                        },
-                      ),
-
-                      AppSpacing.verticalSpaceXXL,
-
-                      // Members Section
-                      BatchMembersSection(batch: batch),
+                    onSelected: (value) {
+                      if (value == 'leave') {
+                        _showLeaveDialog(context, currentUserId);
+                      } else if (value == 'delete') {
+                        _showDeleteDialog(context, currentUserId);
+                      }
+                    },
+                    itemBuilder: (context) => [
+                      if (isStudent && !isCreator)
+                        PopupMenuItem(
+                          value: 'leave',
+                          child: Row(
+                            children: [
+                              Icon(Icons.exit_to_app, color: AppColors.negative, size: 20),
+                              AppSpacing.horizontalSpaceSM,
+                              Text('Leave Batch', style: AppTextStyles.b2Regular),
+                            ],
+                          ),
+                        ),
+                      if (isCreator)
+                        PopupMenuItem(
+                          value: 'delete',
+                          child: Row(
+                            children: [
+                              Icon(Icons.delete, color: AppColors.negative, size: 20),
+                              AppSpacing.horizontalSpaceSM,
+                              Text('Delete Batch', style: AppTextStyles.b2Regular),
+                            ],
+                          ),
+                        ),
                     ],
                   ),
+                ],
+              ),
+              body: SingleChildScrollView(
+                padding: AppSpacing.paddingLG,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Batch Header
+                    BatchHeader(
+                      batch: batch,
+                      isCreator: isCreator,
+                    ),
+
+                    AppSpacing.verticalSpaceXL,
+
+                    // Modules Section
+                    Text('Modules', style: AppTextStyles.h3Bold),
+                    AppSpacing.verticalSpaceMD,
+
+                    BatchModuleCard(
+                      icon: Icons.folder_outlined,
+                      title: 'Materials',
+                      description: 'Study materials and resources',
+                      color: AppColors.primaryAccent,
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => MaterialsScreen(batch: batch),
+                          ),
+                        );
+                      },
+                    ),
+
+                    AppSpacing.verticalSpaceMD,
+
+                    BatchModuleCard(
+                      icon: Icons.assignment_outlined,
+                      title: 'Homework',
+                      description: 'Assignments and submissions',
+                      color: AppColors.secondaryAccent,
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => HomeworkScreen(
+                              batchId: widget.batchId,
+                              currentUser: authState.user,
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+
+                    AppSpacing.verticalSpaceMD,
+
+                    BatchModuleCard(
+                      icon: Icons.quiz_outlined,
+                      title: 'Tests',
+                      description: 'Tests and assessments',
+                      color: AppColors.primaryAccent,
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => TestsScreen(
+                              batchId: widget.batchId,
+                              currentUser: authState.user,
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+
+                    AppSpacing.verticalSpaceMD,
+
+                    BatchModuleCard(
+                      icon: Icons.checklist_outlined,
+                      title: 'Attendance',
+                      description: 'Track attendance records',
+                      color: AppColors.positive,
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => AttendanceScreen(
+                              batchId: widget.batchId,
+                              batch: batch,
+                              currentUser: authState.user,
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+
+                    AppSpacing.verticalSpaceMD,
+
+                    BatchModuleCard(
+                      icon: Icons.announcement_outlined,
+                      title: 'Announcements',
+                      description: 'Important updates and notices',
+                      color: AppColors.secondaryAccent,
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => AnnouncementsScreen(
+                              batchId: widget.batchId,
+                              currentUser: authState.user,
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+
+                    AppSpacing.verticalSpaceXXL,
+
+                    // Members Section
+                    BatchMembersSection(batch: batch),
+                  ],
                 ),
-              );
-            },
-          );
-        },
-      ),
+              ),
+            );
+          },
+        );
+      },
     );
   }
 
@@ -322,7 +328,7 @@ class BatchDetailsScreen extends StatelessWidget {
               Navigator.pop(dialogContext);
               context.read<BatchFormBloc>().add(
                 LeaveBatchRequested(
-                  batchId: batchId,
+                  batchId: widget.batchId,
                   studentId: userId,
                 ),
               );
@@ -362,7 +368,7 @@ class BatchDetailsScreen extends StatelessWidget {
               Navigator.pop(dialogContext);
               context.read<BatchFormBloc>().add(
                 DeleteBatchRequested(
-                  batchId: batchId,
+                  batchId: widget.batchId,
                   creatorId: userId,
                 ),
               );

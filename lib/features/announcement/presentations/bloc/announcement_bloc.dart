@@ -54,7 +54,7 @@ class AnnouncementBloc extends Bloc<AnnouncementEvent, AnnouncementState> {
       );
       emit(AnnouncementCreated());
     } catch (e) {
-      emit(AnnouncementError(e.toString()));
+      emit(AnnouncementCreationError(e.toString()));
     }
   }
 

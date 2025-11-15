@@ -3,6 +3,7 @@ import 'package:eduspace/features/announcement/domains/repositories/announcement
 import 'package:eduspace/features/announcement/presentations/bloc/announcement_bloc.dart';
 import 'package:eduspace/features/attendance/domains/repositories/attendance_repository.dart';
 import 'package:eduspace/features/attendance/presentations/bloc/attendance_bloc.dart';
+import 'package:eduspace/features/batch/presentation/bloc/batch_form_bloc.dart';
 import 'package:eduspace/features/home/presentation/screens/home_screen.dart';
 import 'package:eduspace/features/materials/presentation/bloc/material_bloc.dart';
 import 'package:eduspace/features/tests/domains/repositories/test_repository.dart';
@@ -18,6 +19,7 @@ import 'features/auth/domain/services/auth_service.dart';
 import 'features/auth/presentation/bloc/auth_bloc.dart';
 import 'features/auth/presentation/screens/login_screen.dart';
 import 'features/auth/presentation/screens/role_selection_screen.dart';
+import 'features/home/domain/repositories/batch_repository.dart';
 import 'features/homework/domain/repositories/homework_repository.dart';
 import 'features/homework/presentation/bloc/homework_bloc.dart';
 import 'features/materials/domain/repositories/material_repository.dart';
@@ -76,6 +78,9 @@ class MyApp extends StatelessWidget {
         ),
         BlocProvider(
           create: (context) => TestBloc(TestRepository()),
+        ),
+        BlocProvider(
+          create: (context) => BatchFormBloc(batchRepository: BatchRepository()),
         ),
         BlocProvider(
           create: (context) => MaterialBloc(materialRepository: MaterialRepository()),

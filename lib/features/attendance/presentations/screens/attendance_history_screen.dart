@@ -56,6 +56,7 @@ class _AttendanceHistoryScreenState extends State<AttendanceHistoryScreen> {
         ),
       ),
       body: BlocBuilder<AttendanceBloc, AttendanceState>(
+        buildWhen: (prev, curr) => curr is AttendanceLoading || curr is AttendanceError || curr is AttendanceSessionsLoaded,
         builder: (context, state) {
           if (state is AttendanceLoading) {
             return const Center(child: CircularProgressIndicator());

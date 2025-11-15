@@ -149,12 +149,13 @@ class _StudentAttendanceDetailScreenState extends State<StudentAttendanceDetailS
           // Records List
           Expanded(
             child: BlocBuilder<AttendanceBloc, AttendanceState>(
+              buildWhen: (prev, curr) => curr is StudentAttendanceLoaded || curr is StudentAttendanceLoadError || curr is StudentAttendanceLoading,
               builder: (context, state) {
-                if (state is AttendanceLoading) {
+                if (state is StudentAttendanceLoading) {
                   return const Center(child: CircularProgressIndicator());
                 }
 
-                if (state is AttendanceError) {
+                if (state is StudentAttendanceLoadError) {
                   return Center(
                     child: Text(state.message, style: AppTextStyles.b1Regular.text3),
                   );

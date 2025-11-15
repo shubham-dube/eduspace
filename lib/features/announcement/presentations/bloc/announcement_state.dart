@@ -33,3 +33,8 @@ class AnnouncementError extends AnnouncementState {
   final String message;
   AnnouncementError(this.message);
 }
+
+class AnnouncementCreationError extends AnnouncementState {
+  final String message;
+  AnnouncementCreationError(this.message);
+}

@@ -42,51 +42,46 @@ class _CreateBatchScreenState extends State<CreateBatchScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (context) => BatchFormBloc(
-        batchRepository: BatchRepository(),
-      ),
-      child: BlocConsumer<BatchFormBloc, BatchFormState>(
-        listener: (context, state) {
-          if (state is BatchFormError) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(state.message),
-                backgroundColor: AppColors.negative,
-              ),
-            );
-          }
-        },
-        builder: (context, batchState) {
-          return Scaffold(
-            backgroundColor: AppColors.base1,
-            appBar: AppBar(
-              backgroundColor: AppColors.base1,
-              elevation: 0,
-              leading: IconButton(
-                icon: Icon(Icons.close, color: AppColors.text1),
-                onPressed: () => Navigator.pop(context),
-              ),
-              title: Text('Create New Batch', style: AppTextStyles.h3Bold),
-            ),
-            body: BlocBuilder<AuthBloc, AuthState>(
-              builder: (context, authState) {
-                if (authState is! Authenticated) {
-                  return const Center(child: CircularProgressIndicator());
-                }
-
-                final userId = authState.user.uid;
-
-                if (batchState is BatchCreatedSuccess) {
-                  return _buildSuccessView(batchState.batch.code);
-                }
-
-                return _buildFormView(context, userId, batchState);
-              },
+    return BlocConsumer<BatchFormBloc, BatchFormState>(
+      listener: (context, state) {
+        if (state is BatchFormError) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(state.message),
+              backgroundColor: AppColors.negative,
             ),
           );
-        },
-      ),
+        }
+      },
+      builder: (context, batchState) {
+        return Scaffold(
+          backgroundColor: AppColors.base1,
+          appBar: AppBar(
+            backgroundColor: AppColors.base1,
+            elevation: 0,
+            leading: IconButton(
+              icon: Icon(Icons.close, color: AppColors.text1),
+              onPressed: () => Navigator.pop(context),
+            ),
+            title: Text('Create New Batch', style: AppTextStyles.h3Bold),
+          ),
+          body: BlocBuilder<AuthBloc, AuthState>(
+            builder: (context, authState) {
+              if (authState is! Authenticated) {
+                return const Center(child: CircularProgressIndicator());
+              }
+
+              final userId = authState.user.uid;
+
+              if (batchState is BatchCreatedSuccess) {
+                return _buildSuccessView(batchState.batch.code);
+              }
+
+              return _buildFormView(context, userId, batchState);
+            },
+          ),
+        );
+      },
     );
   }
 

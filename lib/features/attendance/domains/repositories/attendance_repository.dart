@@ -268,4 +268,6 @@ class AttendanceRepository {
       throw Exception('Failed to update attendance: $e');
     }
   }
+
+
 }

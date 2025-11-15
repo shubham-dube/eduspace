@@ -66,7 +66,7 @@ class _CreateAnnouncementScreenState extends State<CreateAnnouncementScreen> {
             ),
           );
           Navigator.pop(context);
-        } else if (state is AnnouncementError) {
+        } else if (state is AnnouncementCreationError) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(state.message),

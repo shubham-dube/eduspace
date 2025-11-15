@@ -17,6 +17,7 @@ class AttendanceBloc extends Bloc<AttendanceEvent, AttendanceState> {
     on<LoadAllStudentsStats>(_onLoadAllStudentsStats);
     on<LoadAttendanceSessions>(_onLoadAttendanceSessions);
     on<UpdateStudentAttendance>(_onUpdateStudentAttendance);
+    on<LoadStudentAttendance>(_onLoadStudentAttendance);
     on<DeleteAttendance>(_onDeleteAttendance);
     on<RefreshAttendance>(_onRefreshAttendance);
   }
@@ -77,7 +78,7 @@ class AttendanceBloc extends Bloc<AttendanceEvent, AttendanceState> {
       );
       emit(AttendanceMarked());
     } catch (e) {
-      emit(AttendanceError(e.toString()));
+      emit(AttendanceMarkError(e.toString()));
     }
   }
 
@@ -86,7 +87,7 @@ class AttendanceBloc extends Bloc<AttendanceEvent, AttendanceState> {
       LoadStudentStats event,
       Emitter<AttendanceState> emit,
       ) async {
-    emit(StatsLoading());
+    emit(AttendanceStatsLoading());
     try {
       final stats = await _repository.getStudentStats(
         event.batchId,
@@ -95,7 +96,7 @@ class AttendanceBloc extends Bloc<AttendanceEvent, AttendanceState> {
       );
       emit(StudentStatsLoaded(stats));
     } catch (e) {
-      emit(AttendanceError(e.toString()));
+      emit(AttendanceStatsLoadError(e.toString()));
     }
   }
 
@@ -138,7 +139,7 @@ class AttendanceBloc extends Bloc<AttendanceEvent, AttendanceState> {
         dates: sortedDates,
       ));
     } catch (e) {
-      emit(AttendanceError(e.toString()));
+      emit(AttendanceSessionsLoadError(e.toString()));
     }
   }
 
@@ -157,6 +158,27 @@ class AttendanceBloc extends Bloc<AttendanceEvent, AttendanceState> {
         remarks: event.remarks,
       );
       emit(AttendanceUpdated());
+    } catch (e) {
+      emit(AttendanceError(e.toString()));
+    }
+  }
+
+  Future<void> _onLoadStudentAttendance(
+      LoadStudentAttendance event,
+      Emitter<AttendanceState> emit,
+      ) async {
+    emit(AttendanceUpdating());
+    try {
+      final stats = await _repository.getStudentStats(
+        event.batchId,
+        event.studentId,
+        "Student",
+      );
+      final attendanceRecords = await _repository.getStudentAttendance(
+        event.batchId,
+        event.studentId
+      );
+      emit(StudentAttendanceLoaded(records:attendanceRecords, stats: stats ));
     } catch (e) {
       emit(AttendanceError(e.toString()));
     }

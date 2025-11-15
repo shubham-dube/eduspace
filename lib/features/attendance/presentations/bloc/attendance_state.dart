@@ -7,6 +7,8 @@ class AttendanceInitial extends AttendanceState {}
 
 // Loading states
 class AttendanceLoading extends AttendanceState {}
+class StudentAttendanceLoading extends AttendanceState {}
+class AttendanceStatsLoading extends AttendanceState {}
 class AttendanceMarking extends AttendanceState {}
 class AttendanceUpdating extends AttendanceState {}
 class AttendanceDeleting extends AttendanceState {}
@@ -58,6 +60,27 @@ class AttendanceDeleted extends AttendanceState {}
 class AttendanceError extends AttendanceState {
   final String message;
   AttendanceError(this.message);
+}
+
+class AttendanceMarkError extends AttendanceState {
+  final String message;
+  AttendanceMarkError(this.message);
+}
+
+
+class AttendanceSessionsLoadError extends AttendanceState {
+  final String message;
+  AttendanceSessionsLoadError(this.message);
+}
+
+class AttendanceStatsLoadError extends AttendanceState {
+  final String message;
+  AttendanceStatsLoadError(this.message);
+}
+
+class StudentAttendanceLoadError extends AttendanceState {
+  final String message;
+  StudentAttendanceLoadError(this.message);
 }
 
 // Single student attendance loaded

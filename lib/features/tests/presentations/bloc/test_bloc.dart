@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:eduspace/features/homework/presentation/bloc/homework_bloc.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../domains/models/test_model.dart';
@@ -47,12 +48,12 @@ class TestBloc extends Bloc<TestEvent, TestState> {
       LoadTestDetails event,
       Emitter<TestState> emit,
       ) async {
-    emit(TestLoading());
+    emit(TestDetailsLoading());
     try {
       final test = await _repository.getTest(event.testId);
       emit(TestDetailsLoaded(test: test));
     } catch (e) {
-      emit(TestError(e.toString()));
+      emit(TestDetailsLoadError(e.toString()));
     }
   }
 
@@ -77,7 +78,7 @@ class TestBloc extends Bloc<TestEvent, TestState> {
       );
       emit(TestCreated());
     } catch (e) {
-      emit(TestError(e.toString()));
+      emit(TestCreationError(e.toString()));
     }
   }
 
@@ -96,7 +97,7 @@ class TestBloc extends Bloc<TestEvent, TestState> {
       );
       emit(TestSubmitted());
     } catch (e) {
-      emit(TestError(e.toString()));
+      emit(TestSubmitError(e.toString()));
     }
   }
 
@@ -112,7 +113,7 @@ class TestBloc extends Bloc<TestEvent, TestState> {
       );
       emit(SubmissionLoaded(submission));
     } catch (e) {
-      emit(TestError(e.toString()));
+      emit(TestSubmissionLoadError(e.toString()));
     }
   }
 
@@ -127,7 +128,7 @@ class TestBloc extends Bloc<TestEvent, TestState> {
         onData: (submissions) => AllSubmissionsLoaded(submissions),
       );
     } catch (e) {
-      emit(TestError(e.toString()));
+      emit(TestSubmissionLoadError(e.toString()));
     }
   }
 
@@ -147,7 +148,7 @@ class TestBloc extends Bloc<TestEvent, TestState> {
       );
       emit(SubmissionUpdated());
     } catch (e) {
-      emit(TestError(e.toString()));
+      emit(TestSubmitError(e.toString()));
     }
   }
 
