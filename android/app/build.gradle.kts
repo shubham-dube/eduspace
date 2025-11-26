@@ -1,10 +1,10 @@
+import java.util.Properties
+import java.io.File
+
 plugins {
     id("com.android.application")
-    // START: FlutterFire Configuration
     id("com.google.gms.google-services")
-    // END: FlutterFire Configuration
     id("kotlin-android")
-    // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
 
@@ -30,14 +30,16 @@ android {
         versionName = flutter.versionName
     }
 
-    val keystorePropertiesFile = rootProject.file("key.properties")
+    // Load key.properties
+    val keystoreProperties = Properties().apply {
+        val file = rootProject.file("key.properties")
+        if (file.exists()) {
+            load(file.inputStream())
+        }
+    }
 
     signingConfigs {
         create("release") {
-            val keystoreProperties = Properties().apply {
-                load(File(rootDir, "key.properties").inputStream())
-            }
-
             storeFile = File(rootDir, keystoreProperties["storeFile"] as String)
             storePassword = keystoreProperties["storePassword"] as String
             keyAlias = keystoreProperties["keyAlias"] as String
@@ -45,10 +47,6 @@ android {
         }
 
         getByName("debug") {
-            val keystoreProperties = Properties().apply {
-                load(File(rootDir, "key.properties").inputStream())
-            }
-
             storeFile = File(rootDir, keystoreProperties["storeFile"] as String)
             storePassword = keystoreProperties["storePassword"] as String
             keyAlias = keystoreProperties["keyAlias"] as String
@@ -59,13 +57,14 @@ android {
     buildTypes {
         getByName("release") {
             isMinifyEnabled = false
+            isShrinkResources = false
             signingConfig = signingConfigs.getByName("release")
         }
+
         getByName("debug") {
             signingConfig = signingConfigs.getByName("debug")
         }
     }
-
 }
 
 flutter {
